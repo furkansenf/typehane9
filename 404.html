@@ -378,6 +378,9 @@ html,body{overflow-x:clip}
 .refs p{margin:0;font-size:clamp(15px,1.2vw,18px);line-height:1.35}
 .refs .rt{font-family:var(--serif);font-style:italic;font-weight:300;font-size-adjust:ex-height .53}
 @media (max-width:700px){.refs{grid-template-columns:1fr;gap:8px}}
+.plainstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:0}   /* plain: the images one under the other, edge to edge, scrolling normally */
+.plainstack figure{margin:0}
+.plainstack img,.plainstack video{display:block;width:100%;height:auto}
 .fullstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(56px,8vw,120px)}
 .fullstack figure{position:relative;height:100vh;height:100svh;margin:0;clip-path:inset(0);background:var(--ink)}   /* a window: the image holds still while the page scrolls past it */
 .fullstack img,.fullstack video{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100svh;object-fit:cover}
@@ -564,7 +567,7 @@ const P=[
 {id:'stone-archive',gal:[0,7,4,2,6,5],cat:'publications',title:'Stone Archive',sub:'Earth’s Raw Material',type:'Editorial design',year:'2026',
  table:[['Type, year','Editorial design, 2026'],['Category','Publication'],['Content','Mineral study. Rock type, mineral group, crystal form, formation'],['Format','Magazine and poster series']],
  media:[I('media/stone-archive-main.jpg',2576,1717),I('media/stone-archive-collage.jpg',1512,1080),I('media/stone-archive-beige.jpg',1717,2576,'','big'),I('media/stone-archive-rock-2.png',1198,818,'','rock'),I('media/stone-archive-close-red.jpg',2724,1718),I('media/stone-archive-cover-close.jpg',2104,1572),I('media/stone-archive-spread-rocks.jpg',2400,1800),I('media/stone-archive-rocks-detail.jpg',2400,1800)]},
-{id:'essay-matter',gal:[6,0,3,1,5,4],full:1,focus:[.4908,.4236],cat:'publications',title:'Essay Matter',sub:'Collection of Essays',type:'Book design',year:'2026',
+{id:'essay-matter',gal:[6,0,3,1,5,4],plain:1,focus:[.4908,.4236],cat:'publications',title:'Essay Matter',sub:'Collection of Essays',type:'Book design',year:'2026',
  table:[['Type, year','Book design, 2026'],['Contents','Collection of Essays. Art, Nature, History, Culture'],['Edition','Volume 01']],
  text:[['lead','Essay Matter is a collection of essays on art, nature, history and culture. Volume 01 brings together texts set in a single deep blue, with typography that moves between quiet reading and large display moments.']],
  refs:[['Rhapsodies in Blue','Anna Atkins\' Cyanotypes','By Paige Hirschey','The Public Domain Review','Published December 6, 2023']],
@@ -596,7 +599,7 @@ const P=[
  table:[['Type','Visual identity']],
  media:[I('media/off-center-1.jpg',2400,1800),I('media/off-center-2.jpg',2400,1800),I('media/off-center-3.jpg',2400,1800),I('media/off-center-4.jpg',2400,1800),I('media/off-center-5.jpg',2400,1600)],
  comp:[{i:0,c:'2 / span 6',r:1},{i:1,c:'8 / span 4',r:1,mt:1},{i:2,c:'3 / span 4',r:2},{i:3,c:'7 / span 5',r:2,mt:1}]},
-{id:'le-sens-cache',gal:[1,0,6,3,4,7],cat:'identities',title:'Le Sens Caché',sub:'',type:'Visual identity, motion',year:'',
+{id:'le-sens-cache',gal:[1,0,6,3,4,7],plain:1,cat:'identities',title:'Le Sens Caché',sub:'',type:'Visual identity, motion',year:'',
  table:[['Type','Visual identity, motion']],
  media:[V('media/le-sens-cache.mp4',1800,1260,'media/le-sens-cache.jpg'),I('media/le-sens-cache-1.jpg',2400,1800),I('media/le-sens-cache-2.jpg',2400,1800),I('media/le-sens-cache-3.jpg',2400,1800),I('media/le-sens-cache-4.jpg',2400,1800),I('media/le-sens-cache-cards.jpg',2576,1717),I('media/le-sens-cache-frame.jpg',2576,1898),{t:'g',w:1600,h:700,ar:'1000/1414',imgs:[1,2,3].map(n=>`media/le-sens-cache-grid-${n}.jpg`)}],
  comp:[{i:0,c:'3 / span 8',r:1},{i:1,c:'2 / span 5',r:2},{i:2,c:'7 / span 5',r:2},{i:3,c:'3 / span 4',r:3},{i:4,c:'7 / span 4',r:3,mt:1}]},
@@ -946,7 +949,8 @@ function renderProject(p){
   } else h+='<div style="height:clamp(32px,5vw,64px)"></div>';
   const rest=heroAt>=0?list.filter((m,k)=>k!==heroAt):list;
   /* full: each image fills the screen and the next one slides over it as you scroll */
-  h+=p.full?`<div class="fullstack">${rest.map(m=>`<figure>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy">`}</figure>`).join('')}</div>`:drift(rest,p.id,true);
+  const fig=m=>`<figure>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy" width="${m.w||''}" height="${m.h||''}">`}</figure>`;
+  h+=p.plain?`<div class="plainstack">${rest.map(fig).join('')}</div>`:p.full?`<div class="fullstack">${rest.map(m=>`<figure>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy">`}</figure>`).join('')}</div>`:drift(rest,p.id,true);
   if(p.refs) h+=`<div class="refs"><span class="label mute">Reference</span><div>${p.refs.map(r=>`<p><span class="rt">${esc(r[0])}</span> ${r.slice(1,2).map(esc).join('')}<br>${r.slice(2).map(esc).join('<br>')}</p>`).join('')}</div></div>`;
   h+=`<a class="next" href="#${next.id}"><span class="label mute">Next project</span><span class="t">${esc(next.title)}</span></a>`;
   $('#projectBody').innerHTML=h; $('#projectBody').dataset.id=p.id;
