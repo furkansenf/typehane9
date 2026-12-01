@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* clean addresses (typehane.com/works) on the real site; # addresses everywhere else */
+window.CLEAN=/(^|\.)typehane\.com$|github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+if(CLEAN) document.write('<base href="/">');</script>
 <title>Typehane</title>
 <meta name="description" content="Typehane is a studio for visual communication and design, founded by Karya Anliak.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -903,7 +906,7 @@ function startReel(){
   // the slideshow starts straight away; when the 3D book is the first slide, it waits for the book (at most 3 s)
   if(figs[0].querySelector('iframe.book3d')&&!bookReady){let go=false;const st=()=>{if(!go){go=true;loop()}};onBook=st;setTimeout(st,3000)} else loop();   // the slideshow starts when the intro ends
   reel.addEventListener('click',()=>{
-    location.hash='works';   // home page always leads to Works
+    go('works');   // home page always leads to Works
   });
 }
 
@@ -1144,8 +1147,16 @@ function buildCV(){
 
 /* ---------- router ---------- */
 let pendingJump=null;
+function curId(){return CLEAN?decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,'')).replace(/^index\.html$/,''):location.hash.slice(1)}
+function go(id){
+  if(!CLEAN){location.hash=id;return}
+  const u='/'+id; if(location.pathname!==u) history.pushState(null,'',u);
+  route();
+  if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:u,title:document.title});
+}
+if(CLEAN&&location.hash.length>1) history.replaceState(null,'','/'+location.hash.slice(1));   // old # links still work
 function route(){
-  const id=location.hash.slice(1);
+  const id=curId();
   const p=P.find(x=>x.id===id);
   $('#home').hidden=!!(p||id==='about'||id==='works'||id==='contact');
   $('#works').hidden=id!=='works';
@@ -1164,14 +1175,18 @@ function route(){
   });
 }
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[data-jump],a[data-home]'); if(!a) return;
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;
+  const a=e.target.closest('a[href^="#"]'); if(!a) return;
   if(a.dataset.jump) pendingJump=a.dataset.jump;
-  if(a.hasAttribute('data-home')){
+  const id=a.getAttribute('href').slice(1);
+  if(a.hasAttribute('data-home')||!id){
     e.preventDefault();
-    if(location.hash&&location.hash!=='#') location.hash='';   /* works in every viewer, including framed previews */
+    if(CLEAN){if(location.pathname!=='/')history.pushState(null,'','/')}
+    else if(location.hash&&location.hash!=='#') location.hash='';   /* works in every viewer, including framed previews */
     route();
     window.scrollTo(0,0);
-  } else if(location.hash===a.getAttribute('href')){e.preventDefault();route();}
+  } else if(CLEAN){e.preventDefault();go(id)}
+  else if(location.hash===a.getAttribute('href')){e.preventDefault();route();}
 });
 addEventListener('hashchange',route);
 addEventListener('popstate',route);
@@ -1199,6 +1214,7 @@ route();
 <script data-goatcounter="https://typehane.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 addEventListener('hashchange',()=>{
+  if(CLEAN) return;
   if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:location.pathname+(location.hash&&location.hash!=='#'?location.hash.slice(1):''),title:document.title});
 });
 </script>
