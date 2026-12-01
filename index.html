@@ -388,6 +388,7 @@ html,body{overflow-x:clip}
 .bar a{white-space:nowrap}
 /* the typehane wordmark: Geist regular, lowercase, tight */
 .bar a.brand{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:-.03em;text-transform:none;line-height:1}
+.tk{letter-spacing:-.07em}   /* tighter after e, h, a, n so hane sits as close as type (measured on Geist) */
 .about-end{padding-bottom:clamp(40px,8vw,120px)}
 #cv{margin-left:25%}
 #cv .group{margin-top:clamp(64px,9vw,140px)}
@@ -447,7 +448,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
 <body>
 
 <header class="bar wrap label">
-  <a href="#" data-home class="brand">typehane</a>
+  <a href="#" data-home class="brand">typ<span class="tk">ehan</span>e</a>
   <span class="mid">Visual communication / Design</span>
   <nav aria-label="Main"><a href="#works">Works</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 </header>
@@ -455,7 +456,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
 <!-- HOME -->
 <main id="home" class="view">
   <div class="wrap">
-    <h1 class="mark" id="mark"><span>typehane</span></h1>
+    <h1 class="mark" id="mark"><span>typ<span class="tk">ehan</span>e</span></h1>
 
     <div class="reel" id="reel" role="region" aria-label="Selected work reel">
       <div class="slides" id="slides"></div>
@@ -511,7 +512,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
 <footer class="foot wrap">
   <div class="big"><a href="#works">Works</a><a href="#about">About</a><a href="#contact">Contact</a></div>
   <div class="meta label mute"><span>info@typehane.com</span></div>
-  <div class="care"><p class="care-mark">typehane</p></div>
+  <div class="care"><p class="care-mark">typ<span class="tk">ehan</span>e</p></div>
   <div class="foot-end"><span>Luxembourg</span><span>©2026 Typehane. All Rights Reserved.</span><span class="foot-r"><a class="ig" href="https://www.instagram.com/karya.anliak/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg></a><a href="#" class="totop" onclick="event.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">Back to top <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13V1.5M1.5 6 6 1.5 10.5 6"/></svg></a></span></div>
 </footer>
 
@@ -528,7 +529,7 @@ const P=[
 {id:'g-for-glossary',cat:'publications',title:'G for Glossary',sub:'Indefinite and Microbial Glossary for (Industrial) Designers',type:'Book design',year:'2026',
  table:[['Project description','MA Industrial Design, Zurich University of the Arts (ZHdK)'],['Type, year','Master Thesis, book design, 2026'],['Mentor','Lilo Viehweg']],
  text:[['poem','G for Glossary is an undefined,\nunfinished, undisciplined,\nuncertain, growing, grounded,\ngranular, feral, influx, indefinite,\nillustrative, impermanent,\nassembled, non-industrial, wild,\nrepaired, relatable, rendered,\nre-written, responsive,\nreflective, sticky, symbiotic,\nsituated, shifting, stubborn,\nprocessed, chaotic, changing,\ncommunicated, contaminated,\ncontinuous, critical, elastic,\nedited, built, broad, material,\nmetabolic, messy glossary for\n(industrial?) design.']],
- media:[{t:'f',src:'media/gfg-book.html',w:1600,h:1200,cls:'fit'},Object.assign(I('media/g-for-glossary-covers.jpg',1800,1200),{ws:.8}),Object.assign(I('media/gfg-gallery/4.jpg',1680,1200),{ws:.4,x:.1}),I('media/g-for-glossary-text.jpg',2000,1383,'','big'),I('media/gfg-gallery/3.jpg',1680,1200),I('media/gfg-gallery/2.jpg',1680,1200)],
+ media:[{t:'f',src:'media/gfg-book.html',w:1600,h:1200,cls:'fit'},Object.assign(I('media/g-for-glossary-covers.jpg',1800,1200),{ws:.8}),Object.assign(I('media/gfg-gallery/4.jpg',1680,1200),{ws:.4,x:.1}),I('media/g-for-glossary-text.jpg',2000,1383,'','big'),I('media/gfg-gallery/6.jpg',1800,1200),I('media/gfg-gallery/7.jpg',1800,1296),I('media/gfg-gallery/8.jpg',1800,1200)],
 
 
  comp:[{i:0,c:'3 / span 8',r:1}]},
@@ -1112,6 +1113,10 @@ document.addEventListener('click',e=>{
 addEventListener('hashchange',route);
 addEventListener('popstate',route);
 
+/* G for Glossary: the book and the covers image under it stay in place, the rest come in a new order on every visit */
+(()=>{const p=P.find(x=>x.id==='g-for-glossary');if(!p)return;const r=p.media.slice(2);
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  p.media=[p.media[0],p.media[1],...r]})();
 buildIndex();buildWorks();buildCV();
 document.querySelectorAll('iframe.book3d[data-book]').forEach(hydrateBook);
 $('#copy').addEventListener('click',async()=>{
