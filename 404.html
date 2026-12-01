@@ -871,7 +871,7 @@ function fillGrid(el,href){
 
 /* ---------- reel: project videos and images, straight away ---------- */
 /* order of the opening reel on the home page, 4 seconds per project */
-const REEL_ORDER=['g-for-glossary','le-sens-cache','off-center','ready-set','urban-encounters','essay-matter','stone-archive','flux-on'];
+const REEL_ORDER=['le-sens-cache','off-center','g-for-glossary','ready-set','urban-encounters','essay-matter','stone-archive','flux-on'];
 const REEL_MS=4000;
 function startReel(){
   const reel=$('#reel'),slides=$('#slides');
@@ -914,8 +914,9 @@ function startReel(){
 function focusFit(img,[fx,fy]){
   const box=img.parentElement; box.style.height='100vh'; box.style.height='100svh';
   const W=box.clientWidth, H=box.clientHeight, iw=img.naturalWidth, ih=img.naturalHeight; if(!iw||!W) return;
-  const s=Math.max(W/iw, H/ih, (W/2)/(fx*iw), (W/2)/((1-fx)*iw), (H/2)/(fy*ih), (H/2)/((1-fy)*ih));
-  const st={position:'absolute','max-width':'none','max-height':'none',width:iw*s+'px',height:ih*s+'px',left:(W/2-fx*iw*s)+'px',top:(H/2-fy*ih*s)+'px','object-fit':'fill','aspect-ratio':'auto'};
+  const bh=(document.querySelector('.bar')||{}).offsetHeight||0, cy=(H+bh)/2;   /* centre of the space under the menu */
+  const s=Math.max(W/iw, H/ih, (W/2)/(fx*iw), (W/2)/((1-fx)*iw), cy/(fy*ih), (H-cy)/((1-fy)*ih));
+  const st={position:'absolute','max-width':'none','max-height':'none',width:iw*s+'px',height:ih*s+'px',left:(W/2-fx*iw*s)+'px',top:(cy-fy*ih*s)+'px','object-fit':'fill','aspect-ratio':'auto'};
   for(const k in st) img.style.setProperty(k,st[k],'important');   // beat the phone layout rules
   box.style.position='relative'; box.style.overflow='hidden';
 }
