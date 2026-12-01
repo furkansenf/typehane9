@@ -1208,6 +1208,10 @@ $('#copy').addEventListener('click',async()=>{
 fitMark();
 if(document.fonts) document.fonts.ready.then(()=>{fitMark();if(introDone&&!$('#home').hidden)introSmall(false)});
 addEventListener('resize',fitMark);
+/* the menu floats over the page; everything that starts at the top slides up under it by exactly its height */
+const setBarh=()=>document.documentElement.style.setProperty('--barh',document.querySelector('.bar').offsetHeight+'px');
+setBarh(); if(window.ResizeObserver) new ResizeObserver(setBarh).observe(document.querySelector('.bar'));
+if(document.fonts) document.fonts.ready.then(setBarh);
 startReel();
 route();
 </script>
