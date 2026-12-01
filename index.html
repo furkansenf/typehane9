@@ -374,6 +374,10 @@ html,body{overflow-x:clip}
 .free.s1{grid-column-start:1}.free.s2{grid-column-start:2}.free.s3{grid-column-start:3}.free.s5{grid-column-start:5}.free.s6{grid-column-start:6}.free.s8{grid-column-start:8}.free.s9{grid-column-start:9}
 .free.up{align-self:start}
 .free.drop{margin-top:clamp(40px,10vw,180px)}
+.refs{display:grid;grid-template-columns:25% 1fr;gap:16px;border-top:1px solid var(--line);margin-top:clamp(56px,8vw,120px);padding-top:12px}   /* sources, at the foot of a project */
+.refs p{margin:0;font-size:clamp(15px,1.2vw,18px);line-height:1.35}
+.refs .rt{font-family:var(--serif);font-style:italic;font-weight:300;font-size-adjust:ex-height .53}
+@media (max-width:700px){.refs{grid-template-columns:1fr;gap:8px}}
 .next{display:block;width:max-content;max-width:100%;margin-left:auto;text-align:right;border-top:1px solid var(--line);margin-top:clamp(56px,8vw,120px);padding-block:12px clamp(40px,6vw,80px)}
 .next .t{display:block;margin-top:6px;font-size:clamp(18px,1.8vw,26px);line-height:1.1;letter-spacing:-.02em}
 .back{display:inline-block;margin-top:clamp(20px,3vw,32px);font-size:clamp(18px,1.6vw,22px);letter-spacing:-.01em}
@@ -560,6 +564,7 @@ const P=[
 {id:'essay-matter',gal:[1,0,2,4,5,3],cat:'publications',title:'Essay Matter',sub:'Collection of Essays',type:'Book design',year:'2026',
  table:[['Type, year','Book design, 2026'],['Contents','Collection of Essays. Art, Nature, History, Culture'],['Edition','Volume 01']],
  text:[['lead','Essay Matter is a collection of essays on art, nature, history and culture. Volume 01 brings together texts set in a single deep blue, with typography that moves between quiet reading and large display moments.']],
+ refs:[['Rhapsodies in Blue','Anna Atkins\' Cyanotypes','By Paige Hirschey','The Public Domain Review','Published December 6, 2023']],
  media:[I('media/essay-matter.jpg',2576,1932),I('media/essay-matter-spread-1.jpg',1512,1000),I('media/essay-matter-close-1600s.jpg',1350,1425),I('media/essay-matter-close-1758.jpg',1500,1350),I('media/essay-matter-spread-43.jpg',2576,1718),I('media/essay-matter-pages.jpg',2576,1932)],
  comp:[
   {i:0,c:'2 / span 6',r:1},
@@ -948,6 +953,7 @@ function renderProject(p){
     h+='</div></div>';
   } else h+='<div style="height:clamp(32px,5vw,64px)"></div>';
   h+=drift(heroAt>=0?list.filter((m,k)=>k!==heroAt):list,p.id,true);
+  if(p.refs) h+=`<div class="refs"><span class="label mute">Reference</span><div>${p.refs.map(r=>`<p><span class="rt">${esc(r[0])}</span> ${r.slice(1,2).map(esc).join('')}<br>${r.slice(2).map(esc).join('<br>')}</p>`).join('')}</div></div>`;
   h+=`<a class="next" href="#${next.id}"><span class="label mute">Next project</span><span class="t">${esc(next.title)}</span></a>`;
   $('#projectBody').innerHTML=h; $('#projectBody').dataset.id=p.id;
   $('#projectBody').querySelectorAll('.pslider').forEach(initSlider);
