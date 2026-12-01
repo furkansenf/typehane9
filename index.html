@@ -121,7 +121,7 @@ body>.mark{background:var(--ink);transition:background .9s ease .2s}
 body>.mark.reveal{background:transparent}
 body>.mark.gone>span{opacity:0;transition:opacity .8s ease}
 .intro-imgs{position:absolute;inset:0;z-index:2;pointer-events:none}
-.intro-imgs img{position:absolute;object-fit:cover;opacity:0;transform:translate(-50%,-50%) scale(.85);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.intro-imgs img{position:absolute;object-fit:cover;opacity:0;transform:translate(-50%,-50%) scale(.92);transition:opacity .6s ease-out,transform .9s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
 .intro-imgs img.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .intro-imgs.out img{opacity:0;transition:opacity .5s ease}   /* once it has landed, the real menu logo takes over */
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
@@ -768,6 +768,7 @@ document.body.appendChild($('#mark'));   // lift the logo out of the page so it 
 function introSmall(animate){
   const h=$('#mark');if(!h)return;
   if(!animate){document.body.classList.add('intro-done');return}
+  if(window.__afterIntro){window.__afterIntro();window.__afterIntro=null}
   document.body.classList.add('intro-done');   // straight cut to the video
 }
 /* intro: the big logo on black, pictures of the work pop up around and over it, then it flies into the menu and the video shows */
@@ -775,9 +776,10 @@ const INTRO_IMGS=[['media/intro/00.jpg',1.429,'lsc'],['media/intro/02.jpg',1.5,'
 let introTimer=null;
 function introStart(){
   if(introTimer) return;
+  introTimer=1;
   if(innerWidth<50||innerHeight<50){setTimeout(introStart,150);return}   // wait until the window has a size
   const h=$('#mark'), box=document.createElement('div'); box.className='intro-imgs'; h.appendChild(box);
-  const ph=innerWidth<700, vw=innerWidth/100, vh=innerHeight/100, placed=[];
+  const ph=innerWidth<700, vw=innerWidth/100, vh=innerHeight/100, placed=[], shown=[];
   // sixteen on a computer, twelve on a phone; never two of the same project one after another
   let list=INTRO_IMGS.slice().sort(()=>Math.random()-.5);
   list=list.slice(0,ph?12:16);   // fewer than the full set so they have room to breathe
@@ -804,10 +806,19 @@ function introStart(){
     const im=new Image(); im.src=src; im.alt='';
     im.style.cssText=`left:${best[0]/innerWidth*100}%;top:${best[1]/innerHeight*100}%;width:${w/innerWidth*100}vw;height:${h/innerWidth*100}vw`;   // relative units, so a resized window keeps the layout
     box.appendChild(im);
-    setTimeout(()=>im.classList.add('on'),300+k*140);
+    shown.push(im);
   });
-  const end=300+list.length*140+700;
-  introTimer=setTimeout(()=>{introDone=true;introSmall(true)},end);
+  // wait until the pictures are loaded (at most 2.5 s), so each one fades in instead of popping
+  const ready=Promise.all(shown.map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));
+  Promise.race([ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{
+    shown.forEach((im,k)=>setTimeout(()=>im.classList.add('on'),250+k*150));
+    const end=250+shown.length*150+900;
+    setTimeout(()=>{   // and only cut to the video once its first frames are there
+      const v=document.querySelector('#reel figure video');
+      const go=()=>{introDone=true;introSmall(true)};
+      if(!v||v.readyState>=3) go(); else{let done=false;const g=()=>{if(!done){done=true;go()}};v.addEventListener('canplay',g,{once:true});setTimeout(g,1500)}
+    },end);
+  });
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
 
@@ -927,9 +938,11 @@ function startReel(){
     cur=n;
     figs.forEach((f,k)=>{f.classList.toggle('on',k===n);const fr=f.querySelector('iframe'); if(fr&&k===n&&fr.contentWindow) fr.contentWindow.postMessage('reset','*');
     const bu=f.querySelector('.burst'); if(bu&&k===n) bu.dispatchEvent(new Event('burst-reset'));   /* pages burst out again each time it comes round */
-    const v=f.querySelector('video');if(v){if(k===n&&!reduce){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}})};
+    const v=f.querySelector('video');if(v){if(k===n&&!reduce){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}});
+    const nv=figs[(n+1)%figs.length].querySelector('video');if(nv&&nv.preload!=='auto'){nv.preload='auto';nv.load()}};   // load the next video ahead so it doesn't stutter in
   const loop=()=>{reel.classList.add('play');show(i);timer=setInterval(step,REEL_MS)};
-  loop();
+  const homeFirst=!location.hash||location.hash==='#';
+  if(homeFirst&&!introDone) window.__afterIntro=loop; else loop();   // the slideshow starts when the intro ends
   reel.addEventListener('click',()=>{
     location.hash='works';   // home page always leads to Works
   });
