@@ -59,14 +59,16 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 .bar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:12px;mix-blend-mode:difference;color:#f3f3f3}
 .bar{font-size:16px;letter-spacing:.03em}
 .bar nav{display:flex;gap:22px;justify-content:flex-end}
-.bar .mid{text-align:center}
+.bar .mid{text-align:left;grid-column:1;grid-row:1}
+.bar a.brand{grid-column:2;grid-row:1;justify-self:center}   /* the logo sits in the middle of the menu on every page */
+.bar nav{grid-column:3;grid-row:1;font-size:14px}   /* smaller, so the centred logo keeps its distance */
 
 /* wordmark */
 .mark{font-family:var(--display);font-weight:400;letter-spacing:-.05em;line-height:.8;white-space:nowrap;font-size:13.4vw;margin:0;padding-block:6px .2em;text-transform:none}   /* bottom room so g, y and p are not cut */
 .mark span{display:inline-block}
 
 /* reel */
-.reel{position:relative;margin-top:clamp(14px,2vw,28px);width:58%;margin-inline:auto;aspect-ratio:4/3;max-width:100%;overflow:hidden;background:var(--ink);cursor:pointer}   /* a smaller centred frame */
+.reel{position:relative;margin-top:0;width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:16/9;max-width:none;overflow:hidden;background:var(--ink);cursor:pointer}   /* edge to edge, as wide as the screen */
 .reel .slides{position:absolute;inset:0}
 /* slideshow navigator: a thin vertical line on the right, one segment per project, the current one fills over 4 seconds */
 .reel-nav{position:absolute;right:clamp(10px,1.6vw,20px);top:12%;bottom:12%;width:36px;display:flex;flex-direction:column;gap:4px;z-index:4}
@@ -98,7 +100,7 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 .card .img iframe,.peek iframe{width:100%;height:100%;border:0;display:block;pointer-events:none;background:#050505}
 .peek iframe{aspect-ratio:4/3;height:auto}
 .reel .slides iframe{width:100%;height:100%;border:0;display:block;pointer-events:none;background:#050505}
-.reel .slides img,.reel .slides video{width:100%;height:100%;object-fit:contain;background:var(--ink)}   /* each work whole, in its own proportion */
+.reel .slides img,.reel .slides video{width:100%;height:100%;object-fit:cover;background:var(--ink)}
 .reel .count{position:absolute;right:clamp(14px,2vw,24px);bottom:10px;color:#fff;mix-blend-mode:difference;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(20px,2.2vw,34px);line-height:1;font-variant-numeric:lining-nums}
 
 /* intro line under reel */
@@ -109,6 +111,20 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 
 /* index list, stacked lines */
 .index{padding-bottom:clamp(40px,8vw,120px)}
+/* home: the video fills the first screen; the big logo shows over it for two seconds, then flies to the top centre and stays small */
+body>.mark{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#f3f3f3;text-shadow:0 0 .08em rgba(0,0,0,.25);padding:0}
+body:not(.on-home)>.mark{display:none}
+body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
+body.on-home:not(.intro-done) .bar a.brand{visibility:hidden}
+body.intro-done>.mark{display:none}
+body>.mark{background:var(--ink);transition:background .9s ease .2s}
+body>.mark.reveal{background:transparent}
+body>.mark.gone>span{opacity:0;transition:opacity .8s ease}
+.intro-imgs{position:absolute;inset:0;z-index:2;pointer-events:none}
+.intro-imgs img{position:absolute;object-fit:cover;opacity:0;transform:translate(-50%,-50%) scale(.85);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.intro-imgs img.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.intro-imgs.out img{opacity:0;transition:opacity .5s ease}   /* once it has landed, the real menu logo takes over */
+#home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
 .group > .label{grid-column:1 / -1;display:flex;justify-content:space-between;margin-bottom:10px}
@@ -227,7 +243,7 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 .dr-row.rock{min-height:38vh;align-items:flex-start;margin-bottom:clamp(120px,22vh,280px)}
 /* the first image of every gallery fills the screen, edge to edge */
 .dr-row.hero{min-height:0;margin-bottom:clamp(24px,5vh,64px)}
-.dr.dr-top{margin-top:0}
+.dr.dr-top{margin-top:calc(-1 * var(--barh,48px))}   /* the first image starts at the very top, under the menu */
 .dr.dr-top .dr-row.hero{margin-bottom:0}
 .dr.dr-top .dr-row.hero figure:has(>iframe.book3d){height:calc(100vh - var(--barh,48px));display:flex;align-items:center;justify-content:center}
 .dr.dr-top .dr-row.hero figure>iframe.book3d{height:86vh!important}
@@ -245,6 +261,9 @@ html,body{overflow-x:clip}
 .dr-row .sgrid.cgrid img{width:calc((100% - 20px) / 3)!important}
 @media (max-width:700px){.dr-row .sgrid.cgrid img{width:calc((100% - 10px) / 2)!important}}
 .dr-row .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dr-row .sgrid.c4{grid-template-columns:repeat(3,1fr);gap:16px;width:min(calc(100vw - 32px),1120px,calc((86vh - 16px) * 1.136));margin-left:50%;translate:-50% 0;margin-bottom:clamp(40px,6vw,96px)}   /* Urban Encounters: six chosen months, three across in two rows */
+.dr-row .sgrid.c4 img{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;transform-origin:center center}   /* grows from its own centre */
+@media (hover:hover){.dr-row .sgrid.c4 img:hover{transform:scale(1.45);z-index:5;box-shadow:0 18px 50px rgba(0,0,0,.55)}}   /* the page under the cursor grows */
 .dr-row .sgrid img{width:100%!important;aspect-ratio:var(--ar,16/9);object-fit:cover;border-radius:6px;display:block}
 /* playful version: one big first frame, the rest scattered at different sizes and heights */
 .dr-row .sgrid.play{grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
@@ -256,7 +275,7 @@ html,body{overflow-x:clip}
 .dr-row .sgrid.play img:nth-child(6){grid-column:9/span 4;grid-row:3;margin-top:2%;transform:rotate(-2deg)}
 .dr-row .sgrid.play img{transition:transform .35s ease}
 .dr-row .sgrid.play img:hover{transform:rotate(0) scale(1.04);position:relative;z-index:2}
-@media (max-width:700px){.dr-row .sgrid{grid-template-columns:repeat(2,1fr)}.dr-row .sgrid.play img{grid-column:auto!important;grid-row:auto!important;margin-top:0!important}.dr-row .sgrid.play img:nth-child(1){grid-column:1/-1!important}}
+@media (max-width:700px){.dr-row .sgrid.c4{grid-template-columns:repeat(2,1fr)}.dr-row .sgrid{grid-template-columns:repeat(2,1fr)}.dr-row .sgrid.play img{grid-column:auto!important;grid-row:auto!important;margin-top:0!important}.dr-row .sgrid.play img:nth-child(1){grid-column:1/-1!important}}
 .dr-row.trailrow{min-height:0}
 .dr-row:has(.pslider)+.dr-row,.dr-row:has(.burst)+.dr-row{margin-top:clamp(140px,28vh,320px)}   /* breathing room after a carousel or animation */
 .dr-row+.dr-row:has(.pslider),.dr-row+.dr-row:has(.burst){margin-top:clamp(120px,22vh,260px)}
@@ -387,7 +406,7 @@ html,body{overflow-x:clip}
 .cv li:last-child{border-bottom:0}
 .bar a{white-space:nowrap}
 /* the typehane wordmark: Geist regular, lowercase, tight */
-.bar a.brand{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:-.03em;text-transform:none;line-height:1}
+.bar a.brand{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:-.03em;text-transform:none;line-height:1}
 .tk{letter-spacing:-.07em}   /* tighter after e, h, a, n so hane sits as close as type (measured on Geist) */
 .about-end{padding-bottom:clamp(40px,8vw,120px)}
 #cv{margin-left:25%}
@@ -411,10 +430,11 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
 @media (max-width:700px){.c-info{margin-left:0;grid-template-columns:1fr}.c-item:first-child,.c-item+.c-item{grid-column:auto}}
 .contact-line button{background:none;border:0;padding:0;color:var(--mute);cursor:pointer}
 
-@media (max-width:1180px){.bar .mid{display:none}.bar{grid-template-columns:1fr auto}}
+@media (max-width:1180px){.bar .mid{display:none}}
 @media (max-width:820px){.bar{mix-blend-mode:normal;background:var(--ink);top:env(safe-area-inset-top,0px)}}   /* phone: solid menu bar so scrolling text never runs under it */
 @media (max-width:820px){
-  .reel{aspect-ratio:4/5;width:100%}
+  .reel{aspect-ratio:4/5;width:100vw}
+  #home .reel{aspect-ratio:auto;height:100svh}
   .thesis p{grid-column:1 / -1}
   .thesis .side{grid-column:1 / -1}
   .row .t{grid-column:1 / -1}
@@ -435,9 +455,10 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   .bar .mid{display:none}
   .bar .nav-sel{display:none}
   .bar nav{gap:14px}
+  .bar a.brand{font-size:24px}
+  .bar nav{font-size:12px;gap:10px}
   .bar{font-size:14px;letter-spacing:.02em}
   .card dl{grid-template-columns:8.5em 1fr}
-  .bar{grid-template-columns:1fr auto}
 }
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
@@ -551,10 +572,10 @@ const P=[
  table:[['Type','Motion design']],
  media:[V('media/ready-set.mp4',1600,900,'media/ready-set.jpg'),{t:'g',w:1600,h:600,imgs:[1,4,2,6,3,5].map(n=>`media/ready-set-grid/${n}.jpg`)}],
  comp:[{i:0,c:'3 / span 8',r:1}]},
-{id:'urban-encounters',gal:[1,0,2,3],cat:'misc',title:'Urban Encounters',sub:'Calendar 2027',type:'Calendar design',year:'',
+{id:'urban-encounters',gal:[1,0,3,2],cat:'misc',title:'Urban Encounters',sub:'Calendar 2027',type:'Calendar design',year:'',
  table:[['Type','Calendar design'],['Content','12 months, 12 urban objects'],['Format','Wall calendar with spiral binding'],['Edition','2027']],
  cover:V('media/urban-encounters.mp4',1800,1260,'media/urban-encounters.jpg'),reel:{t:'x',w:1600,h:1000},
- media:[{t:'c',w:1600,h:1000,poster:'media/urban-encounters-cylinder.jpg'},{t:'x',w:1600,h:1000},Object.assign(I('media/urban-encounters-overview.jpg',1600,2111,'','big'),{x:.5}),V('media/urban-encounters.mp4',1800,1260,'media/urban-encounters.jpg')]},
+ media:[{t:'g',w:1600,h:1000,ws:1,ar:'1000/1320',c4:1,imgs:[1,2,4,7,9,12].map(n=>`media/ue-pages/${n}.jpg`)},{t:'x',w:1600,h:1000},Object.assign(I('media/urban-encounters-overview.jpg',1600,2111,'','big'),{x:.5}),Object.assign(V('media/urban-encounters.mp4',1800,1260,'media/urban-encounters.jpg'),{ws:.9})]},
 {id:'flux-on',gal:[0,5,1,2,3],cat:'identities',title:'Flux:ON',sub:'Music, Art, Design, In Flux',type:'Festival identity',year:'',
  table:[['Type','Festival identity'],['Programme','Music, Art, Design']],
  media:[V('media/flux-on.mp4',1600,824,'media/flux-on.jpg'),I('media/flux-on-sticker.png',2000,845,'','sticker'),I('media/flux-on-banner.jpg',2400,1800),I('media/flux-on-posters.jpg',2400,1601),Object.assign(V('media/flux-on-mockup.mp4',1600,900,'media/flux-on-mockup.jpg'),{ws:.36}),{t:'g',w:1600,h:700,ars:['1120/1600','1131/1600','800/1600'],imgs:[1,2,3].map(n=>`media/flux-on-grid-${n}.jpg`)}],
@@ -639,7 +660,7 @@ function drift(ms,seed,noHero){
     if(m.x!=null) x=m.x;
     prev=rock?-1:x;
     const el=m.t==='f'?`<iframe class="book3d" data-book="${m.src}" data-spin="hint" title="3D book, drag to turn"></iframe>`
-      :m.t==='g'?m.ars?`<div class="sgrid srow">${m.imgs.map((u,j)=>`<img src="${u}" alt="" loading="lazy" style="aspect-ratio:${m.ars[j]};flex:${eval(m.ars[j])}">`).join('')}</div>`:`<div class="sgrid${m.play?' play':''}${m.center?' cgrid':''}" style="--ar:${m.ar||'16/9'}">${m.imgs.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div>`
+      :m.t==='g'?m.ars?`<div class="sgrid srow">${m.imgs.map((u,j)=>`<img src="${u}" alt="" loading="lazy" style="aspect-ratio:${m.ars[j]};flex:${eval(m.ars[j])}">`).join('')}</div>`:`<div class="sgrid${m.play?' play':''}${m.center?' cgrid':''}${m.c4?' c4':''}" style="--ar:${m.ar||'16/9'}">${m.imgs.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div>`
       :m.t==='x'?`<div class="burst" aria-label="Urban Encounters calendar pages bursting out and turning"><div class="burst-g"></div></div>`
       :m.t==='tr'?`<div class="trail" data-imgs="${m.imgs.join(',')}" aria-label="Ocak photographs, move the cursor to draw them">${m.vid?`<video class="trail-logo trail-vid" src="${m.vid}" muted loop playsinline autoplay style="left:${m.cx*100}%"></video>`:'<img class="trail-logo" src="media/ocak-logo-white.png" alt="Ocak Bahçe Mobilyaları">'}</div>`
       :m.t==='c'?`<div class="pslider" data-set="${m.set||'cal'}" tabindex="0" aria-label="${(SETS[m.set||'cal'].label||'Urban Encounters calendar pages')}, drag or use arrow keys"><div class="ps-track"></div><div class="ps-ui"><span class="label">Drag</span><span class="label ps-count"></span></div></div>`
@@ -733,8 +754,57 @@ function fitMark(){
   const h=$('#mark'),s=h.firstElementChild;
   h.style.fontSize='100px';
   const avail=h.clientWidth, w=s.getBoundingClientRect().width;
-  if(w) h.style.fontSize=(100*avail/w*0.995)+'px';
+  if(w) h.style.fontSize=(100*(avail-32)/w*0.995)+'px';
 }
+
+/* intro: big logo over the video for two seconds, then it shrinks into the top centre */
+let introDone=false;
+document.body.appendChild($('#mark'));   // lift the logo out of the page so it stays put while scrolling
+function introSmall(animate){
+  const h=$('#mark');if(!h)return;
+  if(!animate){document.body.classList.add('intro-done');return}
+  document.body.classList.add('intro-done');   // straight cut to the video
+}
+/* intro: the big logo on black, pictures of the work pop up around and over it, then it flies into the menu and the video shows */
+const INTRO_IMGS=[['media/intro/00.jpg',1.429,'lsc'],['media/intro/02.jpg',1.5,'lsc'],['media/intro/04.jpg',1.333,'oc'],['media/intro/06.jpg',1.5,'oc'],['media/intro/07.jpg',1.5,'gfg'],['media/intro/14.jpg',1.78,'rs'],['media/intro/16.jpg',0.757,'ue'],['media/intro/20.jpg',1.333,'em'],['media/intro/44.jpg',1.333,'em'],['media/intro/23.jpg',1.667,'ltb'],['media/intro/26.jpg',1.585,'sa'],['media/intro/27.jpg',1.4,'sa'],['media/intro/29.jpg',1.5,'fo'],['media/intro/30.jpg',0.707,'fo',{s:.62,away:1}],['media/intro/34.jpg',1.533,'ab'],['media/intro/37.jpg',1.333,'ltb'],['media/intro/38.jpg',1.778,'ltb'],['media/intro/39.jpg',1.337,'sa'],['media/intro/40.jpg',1.333,'fo'],['media/intro/41.jpg',1.356,'lsc'],['media/intro/08.jpg',1.448,'gfg'],['media/intro/45.jpg',0.525,'gfg']];   // small copies of work images: file, proportion, project
+let introTimer=null;
+function introStart(){
+  if(introTimer) return;
+  if(innerWidth<50||innerHeight<50){setTimeout(introStart,150);return}   // wait until the window has a size
+  const h=$('#mark'), box=document.createElement('div'); box.className='intro-imgs'; h.appendChild(box);
+  const ph=innerWidth<700, vw=innerWidth/100, vh=innerHeight/100, placed=[];
+  // sixteen on a computer, twelve on a phone; never two of the same project one after another
+  let list=INTRO_IMGS.slice().sort(()=>Math.random()-.5);
+  list=list.slice(0,ph?12:16);   // fewer than the full set so they have room to breathe
+  for(let k=1;k<list.length;k++) if(list[k][2]===list[k-1][2]){const j=list.findIndex((q,m)=>m>k&&q[2]!==list[k-1][2]&&(m+1>=list.length||true));if(j>0)[list[k],list[j]]=[list[j],list[k]]}
+  // the big word: images may only touch its edges
+  const tr=$('#mark>span').getBoundingClientRect(), txt={l:tr.left,r:tr.right,t:tr.top+tr.height*.12,b:tr.bottom-tr.height*.12};
+  const cover=(x,y,w,h)=>{const ox=Math.max(0,Math.min(x+w/2,txt.r)-Math.max(x-w/2,txt.l)),oy=Math.max(0,Math.min(y+h/2,txt.b)-Math.max(y-h/2,txt.t));return ox*oy/(w*h)};
+  const over=new Set(list.map((_,k)=>k).sort(()=>Math.random()-.5).slice(0,Math.round(list.length*.4)));   // about a third may sit on the word
+  list.forEach(([src,ar,proj,o={}],k)=>{
+    const a=(ph?26:11.5)*vw*(0.78+Math.random()*.5)*(o.s||1), w=a*Math.sqrt(ar), h=w/ar;   // bigger, loosely varied
+    let best=null,bs=-1e9;
+    for(let t=0;t<220;t++){
+      const x=(5+Math.random()*90)*vw, y=(8+Math.random()*84)*vh;
+      if(x-w/2<-w*.1||x+w/2>innerWidth+w*.1||y-h/2<6*vh||y+h/2>innerHeight-6) continue;
+      const near=placed.reduce((m,q)=>Math.min(m,Math.hypot(q[0]-x,q[1]-y)/((q[3]+Math.max(w,h))/2)),1e9);   // gap relative to the two sizes
+      const same=placed.filter(q=>q[2]===proj).reduce((m,q)=>Math.min(m,Math.hypot(q[0]-x,q[1]-y)),1e9);
+      const c=cover(x,y,w,h), ok=o.away?(c===0&&Math.abs(y-innerHeight/2)>innerHeight*.28):over.has(k)?(c>.15&&c<.55):c<.12;   // 'away' keeps an image off the word, out near the edges
+      // accept the first loose fit, so the layout stays irregular rather than evenly gridded
+      const score=(ok?0:-1e6)+Math.min(near,1.05)*100-(near<.85?(.85-near)*900:0)+(same<28*vw?-(28*vw-same):0)+Math.random()*25;   // keep neighbours from piling up
+      if(score>bs){bs=score;best=[x,y,proj,Math.max(w,h)]}
+      if(ok&&near>.95&&same>28*vw&&t>20) break;
+    }
+    placed.push(best);
+    const im=new Image(); im.src=src; im.alt='';
+    im.style.cssText=`left:${best[0]/innerWidth*100}%;top:${best[1]/innerHeight*100}%;width:${w/innerWidth*100}vw;height:${h/innerWidth*100}vw`;   // relative units, so a resized window keeps the layout
+    box.appendChild(im);
+    setTimeout(()=>im.classList.add('on'),300+k*140);
+  });
+  const end=300+list.length*140+700;
+  introTimer=setTimeout(()=>{introDone=true;introSmall(true)},end);
+}
+addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
 
 /* ---------- index ---------- */
 /* home page: Selected Works shown as the same full-width image grid as Works (the hover list is kept in buildIndex, unused) */
@@ -1097,7 +1167,8 @@ function route(){
   requestAnimationFrame(()=>{
     if(pendingJump){const el=document.getElementById(pendingJump);pendingJump=null;if(el){el.scrollIntoView({behavior:reduce?'auto':'smooth'});return}}
     window.scrollTo(0,0);
-    if(!p&&id!=='about'&&id!=='works'&&id!=='contact') fitMark();
+    const home=!p&&id!=='about'&&id!=='works'&&id!=='contact';document.body.classList.toggle('on-home',home);
+    if(home){fitMark();introDone?introSmall(false):introStart()}
   });
 }
 document.addEventListener('click',e=>{
@@ -1127,7 +1198,7 @@ $('#copy').addEventListener('click',async()=>{
   });
 
 fitMark();
-if(document.fonts) document.fonts.ready.then(fitMark);
+if(document.fonts) document.fonts.ready.then(()=>{fitMark();if(introDone&&!$('#home').hidden)introSmall(false)});
 addEventListener('resize',fitMark);
 startReel();
 route();
