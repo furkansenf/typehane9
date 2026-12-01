@@ -380,6 +380,7 @@ html,body{overflow-x:clip}
 @media (max-width:700px){.refs{grid-template-columns:1fr;gap:8px}}
 .plainstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:0}   /* plain: the images one under the other, edge to edge, scrolling normally */
 .plainstack figure{margin:0}
+.plainspecial{margin-block:clamp(48px,7vw,110px)}
 .plainstack img,.plainstack video{display:block;width:100%;height:auto}
 .fullstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(56px,8vw,120px)}
 .fullstack figure{position:relative;height:100vh;height:100svh;margin:0;clip-path:inset(0);background:var(--ink)}   /* a window: the image holds still while the page scrolls past it */
@@ -950,7 +951,10 @@ function renderProject(p){
   const rest=heroAt>=0?list.filter((m,k)=>k!==heroAt):list;
   /* full: each image fills the screen and the next one slides over it as you scroll */
   const fig=m=>`<figure>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy" width="${m.w||''}" height="${m.h||''}">`}</figure>`;
-  h+=p.plain?`<div class="plainstack">${rest.map(fig).join('')}</div>`:p.full?`<div class="fullstack">${rest.map(m=>`<figure>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy">`}</figure>`).join('')}</div>`:drift(rest,p.id,true);
+  /* every project: photos and films one under the other, edge to edge, plain scroll; the interactive pieces (book, sliders, bursts, cards) keep their own block */
+  const flat=m=>(m.t==='i'||m.t==='v')&&!/sticker|cut|rock/.test(m.cls||'');
+  let run=[]; const flush=()=>{if(run.length){h+=`<div class="plainstack">${run.map(fig).join('')}</div>`;run=[]}};
+  rest.forEach(m=>{if(flat(m)) run.push(m); else {flush(); h+=`<div class="plainspecial">${drift([m],p.id,true)}</div>`}}); flush();
   if(p.refs) h+=`<div class="refs"><span class="label mute">Reference</span><div>${p.refs.map(r=>`<p><span class="rt">${esc(r[0])}</span> ${r.slice(1,2).map(esc).join('')}<br>${r.slice(2).map(esc).join('<br>')}</p>`).join('')}</div></div>`;
   h+=`<a class="next" href="#${next.id}"><span class="label mute">Next project</span><span class="t">${esc(next.title)}</span></a>`;
   $('#projectBody').innerHTML=h; $('#projectBody').dataset.id=p.id;
