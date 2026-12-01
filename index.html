@@ -112,7 +112,7 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 /* index list, stacked lines */
 .index{padding-bottom:clamp(40px,8vw,120px)}
 /* home: the video fills the first screen; the big logo shows over it for two seconds, then flies to the top centre and stays small */
-body>.mark{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#f3f3f3;text-shadow:0 0 .08em rgba(0,0,0,.25);padding:0}
+body>.mark{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#f3f3f3;padding:0}
 body:not(.on-home)>.mark{display:none}
 body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
 body.on-home:not(.intro-done) .bar a.brand{visibility:hidden}
@@ -121,7 +121,7 @@ body>.mark{background:var(--ink);transition:background .9s ease .2s}
 body>.mark.reveal{background:transparent}
 body>.mark.gone>span{opacity:0;transition:opacity .8s ease}
 .intro-imgs{position:absolute;inset:0;z-index:2;pointer-events:none}
-.intro-imgs img{position:absolute;object-fit:cover;opacity:0;transform:translate(-50%,-50%) scale(.92);transition:opacity .6s ease-out,transform .9s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+.intro-imgs img{position:absolute;object-fit:cover;opacity:0;transform:translate(-50%,-50%) scale(.92);transition:opacity .6s ease-out,transform .9s cubic-bezier(.2,.7,.2,1)}
 .intro-imgs img.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .intro-imgs.out img{opacity:0;transition:opacity .5s ease}   /* once it has landed, the real menu logo takes over */
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
@@ -783,30 +783,31 @@ function introStart(){
   if(innerWidth<50||innerHeight<50){setTimeout(introStart,150);return}   // wait until the window has a size
   const h=$('#mark'), box=document.createElement('div'); box.className='intro-imgs'; h.appendChild(box);
   const ph=innerWidth<700, vw=innerWidth/100, vh=innerHeight/100, placed=[], shown=[];
-  // sixteen on a computer, twelve on a phone; never two of the same project one after another
+  // fourteen on a computer, eleven on a phone; never two of the same project one after another
   let list=INTRO_IMGS.slice().sort(()=>Math.random()-.5);
-  list=list.slice(0,ph?12:16);   // fewer than the full set so they have room to breathe
+  list=list.slice(0,ph?11:14);   // fewer than the full set so they have room to breathe
   for(let k=1;k<list.length;k++) if(list[k][2]===list[k-1][2]){const j=list.findIndex((q,m)=>m>k&&q[2]!==list[k-1][2]&&(m+1>=list.length||true));if(j>0)[list[k],list[j]]=[list[j],list[k]]}
   // the big word: images may only touch its edges
   const tr=$('#mark>span').getBoundingClientRect(), txt={l:tr.left,r:tr.right,t:tr.top+tr.height*.12,b:tr.bottom-tr.height*.12};
   const cover=(x,y,w,h)=>{const ox=Math.max(0,Math.min(x+w/2,txt.r)-Math.max(x-w/2,txt.l)),oy=Math.max(0,Math.min(y+h/2,txt.b)-Math.max(y-h/2,txt.t));return ox*oy/(w*h)};
-  const over=new Set(list.map((_,k)=>k).sort(()=>Math.random()-.5).slice(0,Math.round(list.length*.4)));   // about a third may sit on the word
+  const over=new Set(list.map((_,k)=>k).sort(()=>Math.random()-.5).slice(0,Math.round(list.length*.5)));   // about a third may sit on the word
   list.forEach(([src,ar,proj,o={}],k)=>{
-    const a=(ph?26:11.5)*vw*(0.78+Math.random()*.5)*(o.s||1), w=a*Math.sqrt(ar), h=w/ar;   // bigger, loosely varied
+    const a=(ph?23:9.6)*vw*(0.78+Math.random()*.5)*(o.s||1), w=a*Math.sqrt(ar), h=w/ar;   // bigger, loosely varied
     let best=null,bs=-1e9;
-    for(let t=0;t<220;t++){
+    for(let t=0;t<400;t++){
       const x=(5+Math.random()*90)*vw, y=(8+Math.random()*84)*vh;
       if(x-w/2<-w*.1||x+w/2>innerWidth+w*.1||y-h/2<6*vh||y+h/2>innerHeight-6) continue;
       const near=placed.reduce((m,q)=>Math.min(m,Math.hypot(q[0]-x,q[1]-y)/((q[3]+Math.max(w,h))/2)),1e9);   // gap relative to the two sizes
+      const row=placed.reduce((m,q)=>Math.abs(q[1]-y)<(q[4]+h)*.5&&Math.abs(q[0]-x)<52*vw?m+1:m,0);   // another image beside it on the same line
       const same=placed.filter(q=>q[2]===proj).reduce((m,q)=>Math.min(m,Math.hypot(q[0]-x,q[1]-y)),1e9);
-      const c=cover(x,y,w,h), ok=o.away?(c===0&&Math.abs(y-innerHeight/2)>innerHeight*.28):over.has(k)?(c>.15&&c<.55):c<.12;   // 'away' keeps an image off the word, out near the edges
+      const c=cover(x,y,w,h), ok=o.away?(c===0&&Math.abs(y-innerHeight/2)>innerHeight*.28):over.has(k)?(c>.1&&c<.7):c<.12;   // 'away' keeps an image off the word, out near the edges
       // accept the first loose fit, so the layout stays irregular rather than evenly gridded
-      const score=(ok?0:-1e6)+Math.min(near,1.05)*100-(near<.85?(.85-near)*900:0)+(same<28*vw?-(28*vw-same):0)+Math.random()*25;   // keep neighbours from piling up
-      if(score>bs){bs=score;best=[x,y,proj,Math.max(w,h)]}
-      if(ok&&near>.95&&same>28*vw&&t>20) break;
+      const score=(ok?0:-1e6)+Math.min(near,1.3)*100-(near<1.05?(1.05-near)*900:0)-(near<.75?5000:0)-row*900+(same<28*vw?-(28*vw-same):0)+Math.random()*25;   // keep neighbours from piling up
+      if(score>bs){bs=score;best=[x,y,proj,Math.max(w,h),h]}
+      if(ok&&near>1.15&&!row&&same>28*vw&&t>30) break;
     }
     placed.push(best);
-    const im=new Image(); im.src=src; im.alt='';
+    const im=new Image(); im.decoding='async'; im.src=src; im.alt='';
     im.style.cssText=`left:${best[0]/innerWidth*100}%;top:${best[1]/innerHeight*100}%;width:${w/innerWidth*100}vw;height:${h/innerWidth*100}vw`;   // relative units, so a resized window keeps the layout
     box.appendChild(im);
     shown.push(im);
@@ -945,7 +946,7 @@ function startReel(){
     const nv=figs[(n+1)%figs.length].querySelector('video');if(nv&&nv.preload!=='auto'){nv.preload='auto';nv.load()}};   // load the next video ahead so it doesn't stutter in
   const loop=()=>{reel.classList.add('play');show(i);timer=setInterval(step,REEL_MS)};
   const homeFirst=!location.hash||location.hash==='#';
-  if(homeFirst&&!introDone) window.__afterIntro=loop; else loop();   // the slideshow starts when the intro ends
+  if(homeFirst&&!introDone){window.__afterIntro=loop;reel.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.removeAttribute('autoplay');v.pause()})} else loop();   // nothing plays behind the intro   // the slideshow starts when the intro ends
   reel.addEventListener('click',()=>{
     location.hash='works';   // home page always leads to Works
   });
