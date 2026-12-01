@@ -1048,6 +1048,8 @@ function pageTrail(p){
     clearTimeout(el._t); el._t=setTimeout(()=>el.querySelectorAll('img').forEach((o,k)=>setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),500)},k*90)),1400);
   };
   const move=e=>{if(e.pointerType==='touch'||!document.body.contains(el))return; if(curId()!==p.id){stopPageTrail();return}
+    /* not over any text, the product sheets or the business card: there the page works as before */
+    if(e.target.closest&&e.target.closest('.proj-head,.table,.body,.back,.next,.sgrid,.dr-row.sticker,footer,.bar,p,h1,h2,dl,a')){lx=null;el.querySelectorAll('img:not(.out)').forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),500)});return}
     if(lx===null||Math.hypot(e.clientX-lx,e.clientY-ly)>STEP()){drop(e.clientX,e.clientY);lx=e.clientX;ly=e.clientY}};
   addEventListener('pointermove',move); PT={el,move};
 }
