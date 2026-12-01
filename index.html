@@ -269,6 +269,7 @@ html,body{overflow-x:clip}
 @media (max-width:700px){.dr-row .sgrid.cgrid img{width:calc((100% - 10px) / 2)!important}}
 .dr-row .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dr-row .sgrid.c4{grid-template-columns:repeat(3,1fr);gap:16px;width:min(calc(100vw - 32px),1120px,calc((86vh - 16px) * 1.136));margin-left:50%;translate:-50% 0;margin-bottom:clamp(40px,6vw,96px)}   /* Urban Encounters: six chosen months, three across in two rows */
+.dr-row .sgrid.c4.c5{grid-template-columns:repeat(5,1fr);width:min(calc(100vw - 32px),1500px)}   /* Ocak: five product sheets in one row */
 .dr-row .sgrid.c4 img{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;transform-origin:center center}   /* grows from its own centre */
 @media (hover:hover){.dr-row .sgrid.c4 img:hover{transform:scale(1.45);z-index:5;box-shadow:0 18px 50px rgba(0,0,0,.55)}}   /* the page under the cursor grows */
 .dr-row .sgrid img{width:100%!important;aspect-ratio:var(--ar,16/9);object-fit:cover;border-radius:6px;display:block}
@@ -303,6 +304,10 @@ html,body{overflow-x:clip}
 .dr-row .trail video.trail-vid{position:absolute;top:50%;width:min(34vw,480px);height:auto;transform:translate(-50%,-50%);z-index:1000000;mix-blend-mode:screen;pointer-events:none;background:transparent;filter:brightness(.9) contrast(1.6)}
 .dr-row .trail img.trail-logo{left:50%;top:50%;width:min(34vw,460px)!important;aspect-ratio:auto;border-radius:0;transform:translate(-50%,-50%);opacity:1;z-index:1000000;transition:none}
 .dr-row .trail img{position:absolute;height:auto;width:clamp(150px,17vw,280px)!important;aspect-ratio:3/4;object-fit:cover;border-radius:10px;transform:translate(-50%,-50%) scale(.85);opacity:0;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s;pointer-events:none;background:transparent}
+.pagetrail{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden}   /* under the menu, over the page */
+.pagetrail img{position:absolute;width:clamp(150px,17vw,280px);aspect-ratio:3/4;object-fit:cover;border-radius:10px;transform:translate(-50%,-50%) scale(.85);opacity:0;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.pagetrail img.in{transform:translate(-50%,-50%) scale(1);opacity:1}
+.pagetrail img.out{transform:translate(-50%,-50%) scale(.9);opacity:0}
 .dr-row .trail img.in{transform:translate(-50%,-50%) scale(1);opacity:1}
 .dr-row .trail img.out{transform:translate(-50%,-50%) scale(.9);opacity:0}
 .trail-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);transition:opacity .4s;pointer-events:none}
@@ -611,10 +616,10 @@ const P=[
  table:[['Type','Visual identity, motion']],
  media:[V('media/le-sens-cache.mp4',1800,1260,'media/le-sens-cache.jpg'),I('media/le-sens-cache-1.jpg',2400,1800),I('media/le-sens-cache-2.jpg',2400,1800),I('media/le-sens-cache-3.jpg',2400,1800),I('media/le-sens-cache-4.jpg',2400,1800),I('media/le-sens-cache-cards.jpg',2576,1717),I('media/le-sens-cache-frame.jpg',2576,1898),{t:'g',w:1600,h:700,ar:'1000/1414',imgs:[1,2,3].map(n=>`media/le-sens-cache-grid-${n}.jpg`)}],
  comp:[{i:0,c:'3 / span 8',r:1},{i:1,c:'2 / span 5',r:2},{i:2,c:'7 / span 5',r:2},{i:3,c:'3 / span 4',r:3},{i:4,c:'7 / span 4',r:3,mt:1}]},
-{id:'ocak',gal:[4,5,2],cat:'identities',title:'Ocak Garden Furniture',sub:'Product sheets',type:'Brand and layout design',year:'2024',
+{id:'ocak',gal:[4,6,5,2],pagetrail:1,cat:'identities',title:'Ocak Garden Furniture',sub:'Product sheets',type:'Brand and layout design',year:'2024',
  table:[['Type','Brand and layout design'],['Client','Ocak Bahçe Mobilyaları'],['Year','2024'],['Format','Poster series']],
  cover:I('media/ocak-cover.jpg',1600,1200),
- media:[{t:'c',set:'ocak',w:1600,h:1000,poster:'media/ocak.jpg'},V('media/ocak-silhouettes.mp4',1080,860,'media/ocak-silhouettes.jpg'),Object.assign(I('media/ocak-card-front.png',2017,1261,'','sticker'),{x:.32}),I('media/ocak-card-back.png',1989,1199,'','sticker'),{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6].map(n=>`media/ocak-trail/${n}.jpg`)},{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6].map(n=>`media/ocak-trail/${n}.jpg`),vid:'media/ocak-silhouettes.mp4',cx:.72}]}
+ media:[{t:'c',set:'ocak',w:1600,h:1000,poster:'media/ocak.jpg'},V('media/ocak-silhouettes.mp4',1080,860,'media/ocak-silhouettes.jpg'),Object.assign(I('media/ocak-card-front.png',2017,1261,'','sticker'),{x:.32}),I('media/ocak-card-back.png',1989,1199,'','sticker'),{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6].map(n=>`media/ocak-trail/${n}.jpg`)},{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6].map(n=>`media/ocak-trail/${n}.jpg`),vid:'media/ocak-silhouettes.mp4',cx:.72},{t:'g',w:1600,h:1000,ws:1,ar:'1500/1975',c4:1,c5:1,imgs:[1,2,3,4,5].map(n=>`media/ocak-sheets/${n}.jpg`)}]}
 ];
 const ORDER=['g-for-glossary','le-sens-cache','le-temps-binaire','urban-encounters','essay-matter','off-center','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
@@ -681,7 +686,7 @@ function drift(ms,seed,noHero){
     if(m.x!=null) x=m.x;
     prev=rock?-1:x;
     const el=m.t==='f'?`<iframe class="book3d" data-book="${m.src}" data-spin="hint" title="3D book, drag to turn"></iframe>`
-      :m.t==='g'?m.ars?`<div class="sgrid srow">${m.imgs.map((u,j)=>`<img src="${u}" alt="" loading="lazy" style="aspect-ratio:${m.ars[j]};flex:${eval(m.ars[j])}">`).join('')}</div>`:`<div class="sgrid${m.play?' play':''}${m.center?' cgrid':''}${m.c4?' c4':''}" style="--ar:${m.ar||'16/9'}">${m.imgs.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div>`
+      :m.t==='g'?m.ars?`<div class="sgrid srow">${m.imgs.map((u,j)=>`<img src="${u}" alt="" loading="lazy" style="aspect-ratio:${m.ars[j]};flex:${eval(m.ars[j])}">`).join('')}</div>`:`<div class="sgrid${m.play?' play':''}${m.center?' cgrid':''}${m.c4?' c4':''}${m.c5?' c5':''}" style="--ar:${m.ar||'16/9'}">${m.imgs.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div>`
       :m.t==='x'?`<div class="burst" aria-label="Urban Encounters calendar pages bursting out and turning"><div class="burst-g"></div></div>`
       :m.t==='tr'?`<div class="trail" data-imgs="${m.imgs.join(',')}" aria-label="Ocak photographs, move the cursor to draw them">${m.vid?`<video class="trail-logo trail-vid" src="${m.vid}" muted loop playsinline autoplay style="left:${m.cx*100}%"></video>`:'<img class="trail-logo" src="media/ocak-logo-white.png" alt="Ocak Bahçe Mobilyaları">'}</div>`
       :m.t==='c'?`<div class="pslider" data-set="${m.set||'cal'}" tabindex="0" aria-label="${(SETS[m.set||'cal'].label||'Urban Encounters calendar pages')}, drag or use arrow keys"><div class="ps-track"></div><div class="ps-ui"><span class="label">Drag</span><span class="label ps-count"></span></div></div>`
@@ -968,7 +973,7 @@ function renderProject(p){
   $('#projectBody').innerHTML=h; $('#projectBody').dataset.id=p.id;
   if(p.focus){const hi=$('#projectBody .dr-top img');if(hi){const f=()=>focusFit(hi,p.focus);hi.complete?f():hi.addEventListener('load',f,{once:true});window.__focusFit=f}}   // keep the chosen point of the first image exactly in the middle
   $('#projectBody').querySelectorAll('.pslider').forEach(initSlider);
-  $('#projectBody').querySelectorAll('.trail').forEach(initTrail);
+  if(p.pagetrail) pageTrail(p); else { stopPageTrail(); $('#projectBody').querySelectorAll('.trail').forEach(initTrail); }
   $('#projectBody').querySelectorAll('.burst').forEach(initBurst);
   document.documentElement.style.setProperty('--barh',document.querySelector('.bar').offsetHeight+'px');
   $('#projectBody').querySelectorAll('.cg').forEach(layoutCollage);
@@ -1027,6 +1032,25 @@ function initBurst(box){
   });
 }
 /* image trail: moving the cursor drops the photographs one after another around it, like drawing with them */
+/* Ocak: the photographs pile up under the cursor anywhere on the page */
+let PT=null;
+function stopPageTrail(){if(PT){removeEventListener('pointermove',PT.move);PT.el.remove();PT=null}}
+function pageTrail(p){
+  stopPageTrail();
+  const tr=p.media.find(m=>m.t==='tr'); if(!tr) return;
+  const srcs=tr.imgs; srcs.forEach(u=>{const i=new Image();i.src=u});
+  const el=document.createElement('div'); el.className='pagetrail'; document.body.appendChild(el);
+  let n=0,z=1,lx=null,ly=null; const KEEP=13, STEP=()=>Math.max(26,innerWidth*.022);
+  const drop=(x,y)=>{
+    const im=document.createElement('img'); im.src=srcs[n++%srcs.length]; im.alt='';
+    im.style.left=x+'px'; im.style.top=y+'px'; im.style.zIndex=z++; el.appendChild(im); requestAnimationFrame(()=>im.classList.add('in'));
+    const live=el.querySelectorAll('img:not(.out)'); for(let k=0;k<live.length-KEEP;k++){const o=live[k];o.classList.add('out');setTimeout(()=>o.remove(),500)}
+    clearTimeout(el._t); el._t=setTimeout(()=>el.querySelectorAll('img').forEach((o,k)=>setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),500)},k*90)),1400);
+  };
+  const move=e=>{if(e.pointerType==='touch'||!document.body.contains(el))return; if(curId()!==p.id){stopPageTrail();return}
+    if(lx===null||Math.hypot(e.clientX-lx,e.clientY-ly)>STEP()){drop(e.clientX,e.clientY);lx=e.clientX;ly=e.clientY}};
+  addEventListener('pointermove',move); PT={el,move};
+}
 function initTrail(box){
   const srcs=box.dataset.imgs.split(','); srcs.forEach(u=>{const i=new Image();i.src=u});
   const hint=null;
