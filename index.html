@@ -130,7 +130,7 @@ body.intro-done>.mark{display:none}
 body>.mark{background:#000;width:100vw;height:100vh;max-width:none;left:0;top:0;box-sizing:border-box;color:#fff}
 /* intro: the logo on black, then the slideshow rises quickly from below and keeps playing */
 body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translate3d(0,100vh,0);will-change:transform}
-body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition:transform .55s cubic-bezier(.16,.84,.24,1)}
+body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition:transform .6s cubic-bezier(.333,0,.667,1)}   /* easy ease, as in After Effects */
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
@@ -796,7 +796,7 @@ function introStart(){
   const ready=new Promise(r=>{if(!v||v.readyState>=3&&!v.paused) return r(); v.addEventListener('playing',r,{once:true}); setTimeout(r,1800)});
   introTimer=1;
   ready.then(()=>{const wait=Math.max(0,750-(performance.now()-t0));
-    setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},570)}),wait)});
+    setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},620)}),wait)});
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
 
