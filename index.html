@@ -1174,7 +1174,6 @@ function go(id){
 if(CLEAN&&location.hash.length>1) history.replaceState(null,'','/'+location.hash.slice(1));
 else if(CLEAN&&location.href.endsWith('#')) history.replaceState(null,'',location.pathname);   // old # links still work
 function route(){
-  document.documentElement.classList.add('ready');
   const id=curId();
   const p=P.find(x=>x.id===id);
   $('#home').hidden=!!(p||id==='about'||id==='works'||id==='contact');
@@ -1189,7 +1188,7 @@ function route(){
   requestAnimationFrame(()=>{
     if(pendingJump){const el=document.getElementById(pendingJump);pendingJump=null;if(el){el.scrollIntoView({behavior:reduce?'auto':'smooth'});return}}
     window.scrollTo(0,0);
-    const home=!p&&id!=='about'&&id!=='works'&&id!=='contact';document.body.classList.toggle('on-home',home);
+    const home=!p&&id!=='about'&&id!=='works'&&id!=='contact';document.body.classList.toggle('on-home',home);document.documentElement.classList.add('ready');
     if(home){fitMark();introDone?introSmall(false):introStart()} else introDoneResolve();
   });
 }
