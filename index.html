@@ -57,11 +57,11 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 
 /* top meta bar */
 .bar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:12px;mix-blend-mode:difference;color:#f3f3f3}
-.bar{font-size:16px;letter-spacing:.03em}
+.bar{font-size:22px;letter-spacing:.03em}
 .bar nav{display:flex;gap:22px;justify-content:flex-end}
 .bar .mid{text-align:left;grid-column:1;grid-row:1}
 .bar a.brand{grid-column:2;grid-row:1;justify-self:center}   /* the logo sits in the middle of the menu on every page */
-.bar nav{grid-column:3;grid-row:1;font-size:14px}   /* smaller, so the centred logo keeps its distance */
+.bar nav{grid-column:3;grid-row:1;font-size:22px}   /* smaller, so the centred logo keeps its distance */
 
 /* wordmark */
 .mark{font-family:var(--display);font-weight:400;letter-spacing:-.05em;line-height:.8;white-space:nowrap;font-size:13.4vw;margin:0;padding-block:6px .2em;text-transform:none}   /* bottom room so g, y and p are not cut */
@@ -114,12 +114,13 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 /* home: the video fills the first screen; the big logo shows over it for two seconds, then flies to the top centre and stays small */
 body>.mark{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#f3f3f3;padding:0}
 body:not(.on-home)>.mark{display:none}
-body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
+body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.75,0,.25,1)}
 body.on-home:not(.intro-done) .bar a.brand{visibility:hidden}
 body.intro-done>.mark{display:none}
-body>.mark{background:var(--ink);transition:background .9s ease .2s}
-body>.mark.reveal{background:transparent}
-body>.mark.gone>span{opacity:0;transition:opacity .8s ease}
+body>.mark{background:#000;width:100vw;height:100vh;max-width:none;left:0;top:0;box-sizing:border-box;color:#fff}
+/* intro: the logo on black, then the slideshow rises quickly from below and keeps playing */
+body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translateY(100vh)}
+body.on-home.rise:not(.intro-done) #reel{transform:none;transition:transform .8s cubic-bezier(.16,.84,.24,1)}
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
@@ -374,6 +375,9 @@ html,body{overflow-x:clip}
 .refs p{margin:0;font-size:clamp(15px,1.2vw,18px);line-height:1.35}
 .refs .rt{font-family:var(--serif);font-style:italic;font-weight:300;font-size-adjust:ex-height .53}
 @media (max-width:700px){.refs{grid-template-columns:1fr;gap:8px}}
+.fullstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(56px,8vw,120px)}
+.fullstack figure{position:relative;height:100vh;height:100svh;margin:0;clip-path:inset(0);background:var(--ink)}   /* a window: the image holds still while the page scrolls past it */
+.fullstack img,.fullstack video{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100svh;object-fit:cover}
 .next{display:block;width:max-content;max-width:100%;margin-left:auto;text-align:right;border-top:1px solid var(--line);margin-top:clamp(56px,8vw,120px);padding-block:12px clamp(40px,6vw,80px)}
 .next .t{display:block;margin-top:6px;font-size:clamp(18px,1.8vw,26px);line-height:1.1;letter-spacing:-.02em}
 .back{display:inline-block;margin-top:clamp(20px,3vw,32px);font-size:clamp(18px,1.6vw,22px);letter-spacing:-.01em}
@@ -406,7 +410,7 @@ html,body{overflow-x:clip}
 .cv li:last-child{border-bottom:0}
 .bar a{white-space:nowrap}
 /* the typehane wordmark: Geist regular, lowercase, tight */
-.bar a.brand{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:-.03em;text-transform:none;line-height:1}
+.bar a.brand{font-family:var(--display);font-weight:400;font-size:56px;letter-spacing:-.03em;text-transform:none;line-height:1}
 .tk{letter-spacing:-.07em}   /* tighter after e, h, a, n so hane sits as close as type (measured on Geist) */
 .about-end{padding-bottom:clamp(40px,8vw,120px)}
 #cv{margin-left:25%}
@@ -455,8 +459,8 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   .bar .mid{display:none}
   .bar .nav-sel{display:none}
   .bar nav{gap:14px}
-  .bar a.brand{font-size:24px}
-  .bar nav{font-size:12px;gap:10px}
+  .bar a.brand{font-size:36px}
+  .bar nav{font-size:15px;gap:11px}
   .bar{font-size:14px;letter-spacing:.02em}
   .card dl{grid-template-columns:8.5em 1fr}
 }
@@ -557,7 +561,7 @@ const P=[
 {id:'stone-archive',gal:[0,7,4,2,6,5],cat:'publications',title:'Stone Archive',sub:'Earth’s Raw Material',type:'Editorial design',year:'2026',
  table:[['Type, year','Editorial design, 2026'],['Category','Publication'],['Content','Mineral study. Rock type, mineral group, crystal form, formation'],['Format','Magazine and poster series']],
  media:[I('media/stone-archive-main.jpg',2576,1717),I('media/stone-archive-collage.jpg',1512,1080),I('media/stone-archive-beige.jpg',1717,2576,'','big'),I('media/stone-archive-rock-2.png',1198,818,'','rock'),I('media/stone-archive-close-red.jpg',2724,1718),I('media/stone-archive-cover-close.jpg',2104,1572),I('media/stone-archive-spread-rocks.jpg',2400,1800),I('media/stone-archive-rocks-detail.jpg',2400,1800)]},
-{id:'essay-matter',gal:[6,0,1,2,4,5,3],cat:'publications',title:'Essay Matter',sub:'Collection of Essays',type:'Book design',year:'2026',
+{id:'essay-matter',gal:[6,0,3,1,5,4],full:1,focus:[.4908,.4236],cat:'publications',title:'Essay Matter',sub:'Collection of Essays',type:'Book design',year:'2026',
  table:[['Type, year','Book design, 2026'],['Contents','Collection of Essays. Art, Nature, History, Culture'],['Edition','Volume 01']],
  text:[['lead','Essay Matter is a collection of essays on art, nature, history and culture. Volume 01 brings together texts set in a single deep blue, with typography that moves between quiet reading and large display moments.']],
  refs:[['Rhapsodies in Blue','Anna Atkins\' Cyanotypes','By Paige Hirschey','The Public Domain Review','Published December 6, 2023']],
@@ -767,18 +771,13 @@ function introSmall(animate){
   introDoneResolve();
   const h=$('#mark');if(!h)return;
   if(!animate){document.body.classList.add('intro-done');return}
-  if(window.__afterIntro){window.__afterIntro();window.__afterIntro=null}
-  document.body.classList.add('intro-done');   // straight cut to the video
+  document.body.classList.add('intro-done');
 }
-/* intro: just the big logo on black for two seconds, then a cut to the video */
+/* intro: the logo for a moment, then the slideshow slides up over it */
 let introTimer=null;
 function introStart(){
   if(introTimer) return;
-  introTimer=setTimeout(()=>{
-    const v=document.querySelector('#reel figure video');
-    const go=()=>{introDone=true;introSmall(true)};
-    if(!v||v.readyState>=3) go(); else{let done=false;const g=()=>{if(!done){done=true;go()}};v.addEventListener('canplay',g,{once:true});setTimeout(g,1500)}   // cut only once the video can play
-  },2000);
+  introTimer=setTimeout(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},820)},1200);
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
 
@@ -869,7 +868,7 @@ function fillGrid(el,href){
 
 /* ---------- reel: project videos and images, straight away ---------- */
 /* order of the opening reel on the home page, 4 seconds per project */
-const REEL_ORDER=['le-sens-cache','off-center','g-for-glossary','ready-set','urban-encounters','essay-matter','stone-archive','flux-on'];
+const REEL_ORDER=['g-for-glossary','le-sens-cache','off-center','ready-set','urban-encounters','essay-matter','stone-archive','flux-on'];
 const REEL_MS=4000;
 function startReel(){
   const reel=$('#reel'),slides=$('#slides');
@@ -886,7 +885,7 @@ function startReel(){
   reel.append(dots,cap);
   let cur=-1;
   let i=0,timer,bookReady=false;
-  addEventListener('message',e=>{if(e.data==='gfg-ready') bookReady=true});
+  let onBook=null; addEventListener('message',e=>{if(e.data==='gfg-ready'){bookReady=true;if(onBook){onBook();onBook=null}}});
   /* skip the 3D book slide until it has finished loading, so the reel never shows an empty frame */
   const step=()=>{i=(i+1)%figs.length; if(!bookReady&&figs[i].querySelector('iframe.book3d')) i=(i+1)%figs.length; show(i)};
   dots.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); i=+b.dataset.k; show(i); clearInterval(timer); timer=setInterval(step,REEL_MS);});
@@ -901,12 +900,23 @@ function startReel(){
     const v=f.querySelector('video');if(v){if(k===n&&!reduce){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}});
     const nv=figs[(n+1)%figs.length].querySelector('video');if(nv&&nv.preload!=='auto'){nv.preload='auto';nv.load()}};   // load the next video ahead so it doesn't stutter in
   const loop=()=>{reel.classList.add('play');show(i);timer=setInterval(step,REEL_MS)};
-  const homeFirst=!location.hash||location.hash==='#';
-  if(homeFirst&&!introDone){window.__afterIntro=loop;reel.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.removeAttribute('autoplay');v.pause()})} else loop();   // nothing plays behind the intro   // the slideshow starts when the intro ends
+  // the slideshow starts straight away; when the 3D book is the first slide, it waits for the book (at most 3 s)
+  if(figs[0].querySelector('iframe.book3d')&&!bookReady){let go=false;const st=()=>{if(!go){go=true;loop()}};onBook=st;setTimeout(st,3000)} else loop();   // the slideshow starts when the intro ends
   reel.addEventListener('click',()=>{
     location.hash='works';   // home page always leads to Works
   });
 }
+
+/* scale and place an image so a chosen point sits in the exact centre of its frame, whatever the screen shape */
+function focusFit(img,[fx,fy]){
+  const box=img.parentElement; box.style.height='100vh'; box.style.height='100svh';
+  const W=box.clientWidth, H=box.clientHeight, iw=img.naturalWidth, ih=img.naturalHeight; if(!iw||!W) return;
+  const s=Math.max(W/iw, H/ih, (W/2)/(fx*iw), (W/2)/((1-fx)*iw), (H/2)/(fy*ih), (H/2)/((1-fy)*ih));
+  const st={position:'absolute','max-width':'none','max-height':'none',width:iw*s+'px',height:ih*s+'px',left:(W/2-fx*iw*s)+'px',top:(H/2-fy*ih*s)+'px','object-fit':'fill','aspect-ratio':'auto'};
+  for(const k in st) img.style.setProperty(k,st[k],'important');   // beat the phone layout rules
+  box.style.position='relative'; box.style.overflow='hidden';
+}
+addEventListener('resize',()=>{if(window.__focusFit&&!$('#project').hidden) window.__focusFit()});
 
 /* ---------- project view ---------- */
 function renderProject(p){
@@ -925,10 +935,13 @@ function renderProject(p){
     if(p.list) h+=`<ul>${p.list.map((t,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span>${esc(t)}</li>`).join('')}</ul>`;
     h+='</div></div>';
   } else h+='<div style="height:clamp(32px,5vw,64px)"></div>';
-  h+=drift(heroAt>=0?list.filter((m,k)=>k!==heroAt):list,p.id,true);
+  const rest=heroAt>=0?list.filter((m,k)=>k!==heroAt):list;
+  /* full: each image fills the screen and the next one slides over it as you scroll */
+  h+=p.full?`<div class="fullstack">${rest.map(m=>`<figure>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy">`}</figure>`).join('')}</div>`:drift(rest,p.id,true);
   if(p.refs) h+=`<div class="refs"><span class="label mute">Reference</span><div>${p.refs.map(r=>`<p><span class="rt">${esc(r[0])}</span> ${r.slice(1,2).map(esc).join('')}<br>${r.slice(2).map(esc).join('<br>')}</p>`).join('')}</div></div>`;
   h+=`<a class="next" href="#${next.id}"><span class="label mute">Next project</span><span class="t">${esc(next.title)}</span></a>`;
   $('#projectBody').innerHTML=h; $('#projectBody').dataset.id=p.id;
+  if(p.focus){const hi=$('#projectBody .dr-top img');if(hi){const f=()=>focusFit(hi,p.focus);hi.complete?f():hi.addEventListener('load',f,{once:true});window.__focusFit=f}}   // keep the chosen point of the first image exactly in the middle
   $('#projectBody').querySelectorAll('.pslider').forEach(initSlider);
   $('#projectBody').querySelectorAll('.trail').forEach(initTrail);
   $('#projectBody').querySelectorAll('.burst').forEach(initBurst);
@@ -1116,7 +1129,7 @@ const bookSrc=()=>bookHTML||(bookHTML=fetch('media/gfg-book.html').then(r=>{if(!
 function hydrateBook(f){
   if(f.dataset.hydrated) return; f.dataset.hydrated='1';
   const spin=f.dataset.spin||'', url=f.dataset.book;
-  (f.closest('#reel')?afterIntro.then(()=>new Promise(r=>setTimeout(r,3000))):Promise.resolve()).then(bookSrc).then(t=>{f.srcdoc=t.replace('<head>','<head><script>window.__SPIN='+JSON.stringify(spin)+'<\/script>')})
+  Promise.resolve().then(bookSrc).then(t=>{f.srcdoc=t.replace('<head>','<head><script>window.__SPIN='+JSON.stringify(spin)+'<\/script>')})
     .catch(()=>{f.src=url+(spin?'?spin='+spin:'')});
 }
 new MutationObserver(()=>document.querySelectorAll('iframe.book3d[data-book]:not([data-hydrated])').forEach(hydrateBook))
