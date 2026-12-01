@@ -60,11 +60,11 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 
 /* top meta bar */
 .bar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:12px;mix-blend-mode:difference;color:#f3f3f3}
-.bar{font-size:22px;letter-spacing:.03em}
+.bar{font-size:19px;letter-spacing:.03em}
 .bar nav{display:flex;gap:22px;justify-content:flex-end}
 .bar .mid{text-align:left;grid-column:1;grid-row:1}
 .bar a.brand{grid-column:2;grid-row:1;justify-self:center}   /* the logo sits in the middle of the menu on every page */
-.bar nav{grid-column:3;grid-row:1;font-size:22px}   /* smaller, so the centred logo keeps its distance */
+.bar nav{grid-column:3;grid-row:1;font-size:19px}   /* smaller, so the centred logo keeps its distance */
 
 /* wordmark */
 .mark{font-family:var(--display);font-weight:400;letter-spacing:-.05em;line-height:.8;white-space:nowrap;font-size:13.4vw;margin:0;padding-block:6px .2em;text-transform:none}   /* bottom room so g, y and p are not cut */
@@ -122,8 +122,8 @@ body.on-home:not(.intro-done) .bar a.brand{visibility:hidden}
 body.intro-done>.mark{display:none}
 body>.mark{background:#000;width:100vw;height:100vh;max-width:none;left:0;top:0;box-sizing:border-box;color:#fff}
 /* intro: the logo on black, then the slideshow rises quickly from below and keeps playing */
-body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translateY(100vh)}
-body.on-home.rise:not(.intro-done) #reel{transform:none;transition:transform .8s cubic-bezier(.16,.84,.24,1)}
+body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translate3d(0,100vh,0);will-change:transform}
+body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition:transform .8s cubic-bezier(.16,.84,.24,1)}
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
@@ -413,7 +413,7 @@ html,body{overflow-x:clip}
 .cv li:last-child{border-bottom:0}
 .bar a{white-space:nowrap}
 /* the typehane wordmark: Geist regular, lowercase, tight */
-.bar a.brand{font-family:var(--display);font-weight:400;font-size:56px;letter-spacing:-.03em;text-transform:none;line-height:1}
+.bar a.brand{font-family:var(--display);font-weight:400;font-size:46px;letter-spacing:-.03em;text-transform:none;line-height:1}
 .tk{letter-spacing:-.07em}   /* tighter after e, h, a, n so hane sits as close as type (measured on Geist) */
 .about-end{padding-bottom:clamp(40px,8vw,120px)}
 #cv{margin-left:25%}
@@ -462,8 +462,8 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   .bar .mid{display:none}
   .bar .nav-sel{display:none}
   .bar nav{gap:14px}
-  .bar a.brand{font-size:36px}
-  .bar nav{font-size:15px;gap:11px}
+  .bar a.brand{font-size:31px}
+  .bar nav{font-size:13px;gap:10px}
   .bar{font-size:14px;letter-spacing:.02em}
   .card dl{grid-template-columns:8.5em 1fr}
 }
@@ -780,7 +780,12 @@ function introSmall(animate){
 let introTimer=null;
 function introStart(){
   if(introTimer) return;
-  introTimer=setTimeout(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},820)},1200);
+  const t0=performance.now();
+  const v=document.querySelector('#slides figure video');
+  const ready=new Promise(r=>{if(!v||v.readyState>=3&&!v.paused) return r(); v.addEventListener('playing',r,{once:true}); setTimeout(r,1800)});
+  introTimer=1;
+  ready.then(()=>{const wait=Math.max(0,750-(performance.now()-t0));
+    setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},820)}),wait)});
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
 
@@ -902,7 +907,7 @@ function startReel(){
     const bu=f.querySelector('.burst'); if(bu&&k===n) bu.dispatchEvent(new Event('burst-reset'));   /* pages burst out again each time it comes round */
     const v=f.querySelector('video');if(v){if(k===n&&!reduce){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}});
     const nv=figs[(n+1)%figs.length].querySelector('video');if(nv&&nv.preload!=='auto'){nv.preload='auto';nv.load()}};   // load the next video ahead so it doesn't stutter in
-  const loop=()=>{reel.classList.add('play');show(i);timer=setInterval(step,REEL_MS)};
+  const loop=()=>{reel.classList.add('play');show(i);afterIntro.then(()=>{clearInterval(timer);timer=setInterval(step,REEL_MS)})};
   // the slideshow starts straight away; when the 3D book is the first slide, it waits for the book (at most 3 s)
   if(figs[0].querySelector('iframe.book3d')&&!bookReady){let go=false;const st=()=>{if(!go){go=true;loop()}};onBook=st;setTimeout(st,3000)} else loop();   // the slideshow starts when the intro ends
   reel.addEventListener('click',()=>{
@@ -1132,6 +1137,7 @@ let bookHTML=null;
 const bookSrc=()=>bookHTML||(bookHTML=fetch('media/gfg-book.html').then(r=>{if(!r.ok) throw 0; return r.text()}));
 function hydrateBook(f){
   if(f.dataset.hydrated) return; f.dataset.hydrated='1';
+  if(f.closest('#reel')&&!introDone){afterIntro.then(()=>setTimeout(()=>{delete f.dataset.hydrated;hydrateBook(f)},400));return}
   const spin=f.dataset.spin||'', url=f.dataset.book;
   Promise.resolve().then(bookSrc).then(t=>{f.srcdoc=t.replace('<head>','<head><script>window.__SPIN='+JSON.stringify(spin)+'<\/script>')})
     .catch(()=>{f.src=url+(spin?'?spin='+spin:'')});
@@ -1155,7 +1161,8 @@ function go(id){
   route();
   if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:u,title:document.title});
 }
-if(CLEAN&&location.hash.length>1) history.replaceState(null,'','/'+location.hash.slice(1));   // old # links still work
+if(CLEAN&&location.hash.length>1) history.replaceState(null,'','/'+location.hash.slice(1));
+else if(CLEAN&&location.href.endsWith('#')) history.replaceState(null,'',location.pathname);   // old # links still work
 function route(){
   const id=curId();
   const p=P.find(x=>x.id===id);
