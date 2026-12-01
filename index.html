@@ -245,10 +245,10 @@ body>.mark.gone>span{opacity:0;transition:opacity .8s ease}
 .dr-row.hero{min-height:0;margin-bottom:clamp(24px,5vh,64px)}
 .dr.dr-top{margin-top:calc(-1 * var(--barh,48px))}   /* the first image starts at the very top, under the menu */
 .dr.dr-top .dr-row.hero{margin-bottom:0}
-.dr.dr-top .dr-row.hero figure:has(>iframe.book3d){height:calc(100vh - var(--barh,48px));display:flex;align-items:center;justify-content:center}
-.dr.dr-top .dr-row.hero figure>iframe.book3d{height:86vh!important}
+.dr.dr-top .dr-row.hero figure:has(>iframe.book3d){height:100vh;display:flex;align-items:center;justify-content:center}
+.dr.dr-top .dr-row.hero figure>iframe.book3d{height:100vh!important}
 #projectBody[data-id="g-for-glossary"] .dr:not(.dr-top) .dr-row+.dr-row{margin-top:clamp(90px,16vh,200px)}   /* more air between the G for Glossary images */   /* the 3D book a little smaller at the top */
-.dr.dr-top .dr-row.hero figure>img,.dr.dr-top .dr-row.hero figure>video,.dr.dr-top .dr-row.hero figure>iframe.book3d{height:calc(100vh - var(--barh,48px))}
+.dr.dr-top .dr-row.hero figure>img,.dr.dr-top .dr-row.hero figure>video,.dr.dr-top .dr-row.hero figure>iframe.book3d{height:100vh}   /* the first image fills the screen from the very top, under the menu */
 .dr-row.hero::before,.dr-row.hero::after{display:none}
 .dr-row.hero figure{width:100vw;max-width:none;margin-left:calc(50% - 50vw)}
 .dr-row.hero iframe.book3d{width:100%;height:100vh;border:0;display:block;background:#050505}
@@ -288,7 +288,7 @@ html,body{overflow-x:clip}
 .reel .burst .bc{--bw:clamp(155px,17vw,290px)}
 .reel .burst .bc img{border-radius:2px}   /* home reel only: bigger pages, barely rounded corners */
 .card .burst .bc{--bw:clamp(64px,7.5vw,130px)}
-.dr.dr-top .burst{height:calc(100vh - var(--barh,48px))}
+.dr.dr-top .burst{height:100vh}
 .burst .bc img,.card .img .burst .bc img{display:block;width:100%!important;height:auto!important;transform:none!important;aspect-ratio:1100/1452;object-fit:cover;border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.45);backface-visibility:visible}
 .dr-row.trailrow::before,.dr-row.trailrow::after{display:none}
 .dr-row.trailrow figure{width:100vw;max-width:none;margin-left:calc(50% - 50vw)}
@@ -633,6 +633,8 @@ const CV=[
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
+/* heavy extras (the 3D book, the calendar pages) wait until the home intro is over */
+let introDoneResolve; const afterIntro=new Promise(r=>introDoneResolve=r);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -766,6 +768,7 @@ function fitMark(){
 let introDone=false;
 document.body.appendChild($('#mark'));   // lift the logo out of the page so it stays put while scrolling
 function introSmall(animate){
+  introDoneResolve();
   const h=$('#mark');if(!h)return;
   if(!animate){document.body.classList.add('intro-done');return}
   if(window.__afterIntro){window.__afterIntro();window.__afterIntro=null}
@@ -1092,7 +1095,7 @@ function initSlider(box){
 /* Urban Encounters (previous version): the 13 calendar pages on a cylinder, turned by dragging */
 let THREEP=null;
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-let PAGESP=null; const loadPages=()=>window.CAL_PAGES?Promise.resolve():(PAGESP=PAGESP||loadScript('media/cal/pages.js'));
+let PAGESP=null; const loadPages=()=>window.CAL_PAGES?Promise.resolve():(PAGESP=PAGESP||afterIntro.then(()=>loadScript('media/cal/pages.js')));
 function loadThree(){ if(window.THREE) return loadPages(); if(!THREEP) THREEP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);}).then(loadPages); return THREEP; }
 function initRing(box){
   loadThree().then(()=>{
@@ -1156,7 +1159,7 @@ const bookSrc=()=>bookHTML||(bookHTML=fetch('media/gfg-book.html').then(r=>{if(!
 function hydrateBook(f){
   if(f.dataset.hydrated) return; f.dataset.hydrated='1';
   const spin=f.dataset.spin||'', url=f.dataset.book;
-  bookSrc().then(t=>{f.srcdoc=t.replace('<head>','<head><script>window.__SPIN='+JSON.stringify(spin)+'<\/script>')})
+  (f.closest('#reel')?afterIntro.then(()=>new Promise(r=>setTimeout(r,3000))):Promise.resolve()).then(bookSrc).then(t=>{f.srcdoc=t.replace('<head>','<head><script>window.__SPIN='+JSON.stringify(spin)+'<\/script>')})
     .catch(()=>{f.src=url+(spin?'?spin='+spin:'')});
 }
 new MutationObserver(()=>document.querySelectorAll('iframe.book3d[data-book]:not([data-hydrated])').forEach(hydrateBook))
@@ -1187,7 +1190,7 @@ function route(){
     if(pendingJump){const el=document.getElementById(pendingJump);pendingJump=null;if(el){el.scrollIntoView({behavior:reduce?'auto':'smooth'});return}}
     window.scrollTo(0,0);
     const home=!p&&id!=='about'&&id!=='works'&&id!=='contact';document.body.classList.toggle('on-home',home);
-    if(home){fitMark();introDone?introSmall(false):introStart()}
+    if(home){fitMark();introDone?introSmall(false):introStart()} else introDoneResolve();
   });
 }
 document.addEventListener('click',e=>{
