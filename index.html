@@ -6,7 +6,10 @@
 <title>Typehane</title>
 <script>/* clean addresses (typehane.com/works) on the real site; # addresses everywhere else */
 window.CLEAN=/(^|\.)typehane\.com$|github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-if(CLEAN) document.write('<base href="/">');</script>
+if(CLEAN) document.write('<base href="/">');
+/* a refresh always starts at the top (browsers otherwise jump back to where you were, e.g. Selected Works) */
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+addEventListener('load',()=>{if(!location.hash.slice(1)&&(!CLEAN||location.pathname==='/')) scrollTo(0,0)});</script>
 <meta name="description" content="Typehane is a studio for visual communication and design, founded by Karya Anliak.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
