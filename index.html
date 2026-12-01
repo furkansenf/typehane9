@@ -118,12 +118,13 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 body>.mark{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#f3f3f3;padding:0}
 body:not(.on-home)>.mark{display:none}
 body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.75,0,.25,1)}
-body.on-home:not(.intro-done) .bar a.brand{visibility:hidden}
+html:not(.ready) .bar,body.on-home:not(.intro-done):not(.rise) .bar{visibility:hidden}
+body.on-home.rise:not(.intro-done) .bar{z-index:32}   /* the menu arrives together with the first film */
 body.intro-done>.mark{display:none}
 body>.mark{background:#000;width:100vw;height:100vh;max-width:none;left:0;top:0;box-sizing:border-box;color:#fff}
 /* intro: the logo on black, then the slideshow rises quickly from below and keeps playing */
 body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translate3d(0,100vh,0);will-change:transform}
-body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition:transform .8s cubic-bezier(.16,.84,.24,1)}
+body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition:transform .55s cubic-bezier(.16,.84,.24,1)}
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
@@ -789,7 +790,7 @@ function introStart(){
   const ready=new Promise(r=>{if(!v||v.readyState>=3&&!v.paused) return r(); v.addEventListener('playing',r,{once:true}); setTimeout(r,1800)});
   introTimer=1;
   ready.then(()=>{const wait=Math.max(0,750-(performance.now()-t0));
-    setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},820)}),wait)});
+    setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},570)}),wait)});
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
 
@@ -886,7 +887,7 @@ function startReel(){
   const reel=$('#reel'),slides=$('#slides');
   const RP=REEL_ORDER.map(id=>P.find(p=>p.id===id)).filter(Boolean);
   slides.innerHTML=RP.map((p,i)=>{const m=p.reel||p.coverM;
-    const el=m.t==='x'?`<div class="burst"><div class="burst-g"></div></div>`:m.t==='f'?`<iframe class="book3d" data-book="${m.src}" data-spin="constant" title="" tabindex="-1"></iframe>`:m.t==='v'?`<video muted loop playsinline ${i?'preload="none"':'preload="auto" autoplay'} poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" ${i?'loading="lazy"':''}>`;
+    const el=m.t==='x'?`<div class="burst"><div class="burst-g"></div></div>`:m.t==='f'?`<iframe class="book3d" data-book="${m.src}" data-spin="constant" title="" tabindex="-1"></iframe>`:m.t==='v'?`<video muted loop playsinline ${i?`preload="none" data-poster="${m.poster}"`:`preload="auto" autoplay poster="${m.poster}"`} src="${m.src}"></video>`:`<img ${i?'data-src':'src'}="${m.src}" alt="${esc(p.title)}">`;   /* only the first slide loads now, the others just before they come up */
     return `<figure data-id="${p.id}">${el}</figure>`}).join('');
   const figs=[...slides.children];
   slides.querySelectorAll('.burst').forEach(initBurst);
@@ -907,6 +908,7 @@ function startReel(){
     figs.forEach(f=>f.classList.remove('prev','wipe'));
     if(cur>=0&&cur!==n){figs[cur].classList.add('prev');figs[n].classList.add('wipe')}
     cur=n;
+    [n,(n+1)%figs.length].forEach(k=>figs[k].querySelectorAll('img[data-src],video[data-poster]').forEach(e=>{if(e.dataset.src){e.src=e.dataset.src;e.removeAttribute('data-src')}else{e.poster=e.dataset.poster;e.removeAttribute('data-poster')}}));
     figs.forEach((f,k)=>{f.classList.toggle('on',k===n);const fr=f.querySelector('iframe'); if(fr&&k===n&&fr.contentWindow) fr.contentWindow.postMessage('reset','*');
     const bu=f.querySelector('.burst'); if(bu&&k===n) bu.dispatchEvent(new Event('burst-reset'));   /* pages burst out again each time it comes round */
     const v=f.querySelector('video');if(v){if(k===n&&!reduce){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}});
@@ -1082,7 +1084,7 @@ function initSlider(box){
 /* Urban Encounters (previous version): the 13 calendar pages on a cylinder, turned by dragging */
 let THREEP=null;
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-let PAGESP=null; const loadPages=()=>window.CAL_PAGES?Promise.resolve():(PAGESP=PAGESP||afterIntro.then(()=>loadScript('media/cal/pages.js')));
+let PAGESP=null; const loadPages=()=>window.CAL_PAGES?Promise.resolve():(PAGESP=PAGESP||afterIntro.then(()=>new Promise(r=>setTimeout(r,2500))).then(()=>loadScript('media/cal/pages.js')));
 function loadThree(){ if(window.THREE) return loadPages(); if(!THREEP) THREEP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);}).then(loadPages); return THREEP; }
 function initRing(box){
   loadThree().then(()=>{
@@ -1145,7 +1147,7 @@ let bookHTML=null;
 const bookSrc=()=>bookHTML||(bookHTML=fetch('media/gfg-book.html').then(r=>{if(!r.ok) throw 0; return r.text()}));
 function hydrateBook(f){
   if(f.dataset.hydrated) return; f.dataset.hydrated='1';
-  if(f.closest('#reel')&&!introDone){afterIntro.then(()=>setTimeout(()=>{delete f.dataset.hydrated;hydrateBook(f)},400));return}
+  if(!introDone&&(f.closest('#reel')||!curId())){afterIntro.then(()=>setTimeout(()=>{delete f.dataset.hydrated;hydrateBook(f)},f.closest('#reel')?400:2500));return}   // nothing heavy while the intro plays
   const spin=f.dataset.spin||'', url=f.dataset.book;
   Promise.resolve().then(bookSrc).then(t=>{f.srcdoc=t.replace('<head>','<head><script>window.__SPIN='+JSON.stringify(spin)+'<\/script>')})
     .catch(()=>{f.src=url+(spin?'?spin='+spin:'')});
@@ -1172,6 +1174,7 @@ function go(id){
 if(CLEAN&&location.hash.length>1) history.replaceState(null,'','/'+location.hash.slice(1));
 else if(CLEAN&&location.href.endsWith('#')) history.replaceState(null,'',location.pathname);   // old # links still work
 function route(){
+  document.documentElement.classList.add('ready');
   const id=curId();
   const p=P.find(x=>x.id===id);
   $('#home').hidden=!!(p||id==='about'||id==='works'||id==='contact');
