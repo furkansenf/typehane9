@@ -397,7 +397,8 @@ html,body{overflow-x:clip}
 .plainstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:0}   /* plain: the images one under the other, edge to edge, scrolling normally */
 .plainstack figure{margin:0}
 .plainspecial{margin-block:clamp(48px,7vw,110px)}
-.plainstack img,.plainstack video{display:block;width:100%;height:auto}
+.plainstack img,.plainstack video{display:block;width:auto;max-width:100%;height:auto;max-height:86vh;max-height:86svh;margin:0 auto}   /* never taller than the screen, so the next image is always in sight */
+.plainstack figure+figure{margin-top:clamp(16px,2.5vw,40px)}
 .fullstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(56px,8vw,120px)}
 .fullstack figure{position:relative;height:100vh;height:100svh;margin:0;clip-path:inset(0);background:var(--ink)}   /* a window: the image holds still while the page scrolls past it */
 .fullstack img,.fullstack video{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100svh;object-fit:cover}
