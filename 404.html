@@ -254,8 +254,7 @@ body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition
 .dr-row.rock{min-height:38vh;align-items:flex-start;margin-bottom:clamp(120px,22vh,280px)}
 /* the first image of every gallery fills the screen, edge to edge */
 .dr-row.hero{min-height:0;margin-bottom:clamp(24px,5vh,64px)}
-.dr.dr-top{margin-top:calc(-1 * var(--barh,48px))}
-.dr.dr-top.low .dr-row.hero figure>img{height:min(72vh,72svh,75vw)!important}   /* a shorter cover where the full screen crops too much */   /* the first image starts at the very top, under the menu */
+.dr.dr-top{margin-top:calc(-1 * var(--barh,48px))}   /* the first image starts at the very top, under the menu */
 .dr.dr-top .dr-row.hero{margin-bottom:0}
 .dr.dr-top .dr-row.hero figure:has(>iframe.book3d){height:100vh;display:flex;align-items:center;justify-content:center}
 .dr.dr-top .dr-row.hero figure>iframe.book3d{height:100vh!important}
@@ -618,7 +617,7 @@ const P=[
  table:[['Project information','Visual identity'],['Format','A2 & A3 posters and print material']],
  media:[I('media/off-center-1.jpg',2400,1800),I('media/off-center-2.jpg',2400,1800),I('media/off-center-3.jpg',2400,1800),I('media/off-center-4.jpg',2400,1800),I('media/off-center-5.jpg',2400,1600)],
  comp:[{i:0,c:'2 / span 6',r:1},{i:1,c:'8 / span 4',r:1,mt:1},{i:2,c:'3 / span 4',r:2},{i:3,c:'7 / span 5',r:2,mt:1}]},
-{id:'le-sens-cache',gal:[1,0,6,3,4,7],lowhero:1,plain:1,cat:'identities',title:'Le Sens Caché',sub:'',type:'Visual identity, motion',year:'',
+{id:'le-sens-cache',gal:[1,0,6,3,4,7],plain:1,cat:'identities',title:'Le Sens Caché',sub:'',type:'Visual identity, motion',year:'',
  table:[['Project information','Visual identity, motion']],
  media:[V('media/le-sens-cache.mp4',1800,1260,'media/le-sens-cache.jpg'),I('media/le-sens-cache-1.jpg',2400,1800),I('media/le-sens-cache-2.jpg',2400,1800),I('media/le-sens-cache-3.jpg',2400,1800),I('media/le-sens-cache-4.jpg',2400,1800),I('media/le-sens-cache-cards.jpg',2576,1717),I('media/le-sens-cache-frame.jpg',2576,1898),{t:'g',w:1600,h:700,ar:'1000/1414',ws:1,imgs:[1,2,3].map(n=>`media/le-sens-cache-grid-${n}.jpg`)}],
  comp:[{i:0,c:'3 / span 8',r:1},{i:1,c:'2 / span 5',r:2},{i:2,c:'7 / span 5',r:2},{i:3,c:'3 / span 4',r:3},{i:4,c:'7 / span 4',r:3,mt:1}]},
@@ -958,7 +957,7 @@ function renderProject(p){
   /* main image first, full width at the top; then the title, information and text; then the rest of the images */
   const list=p.gal?p.gal.map(i=>p.media[i]):p.media;
   const heroAt=p.noHero?-1:list.findIndex(m=>m.cls!=='rock');
-  let h=heroAt>=0?drift([list[heroAt]],p.id).replace('<div class="dr">',`<div class="dr dr-top${p.lowhero?' low':''}">`):'';
+  let h=heroAt>=0?drift([list[heroAt]],p.id).replace('<div class="dr">','<div class="dr dr-top">'):'';
   h+=`<a class="back" href="#works">← Works</a>`;
   h+=`<div class="proj-head"><h1>${esc(p.title)}</h1>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}</div>`;
   if(p.table.length) h+=`<dl class="table">${p.table.map(([k,v])=>`<div><dt class="label mute">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
