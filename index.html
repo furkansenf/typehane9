@@ -140,8 +140,8 @@ body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition
 #home .reel.look-b .slides,#home .reel.look-c .slides{inset:auto;left:50%;top:calc(50% + var(--barh,48px) / 2);transform:translate(-50%,-50%);overflow:hidden}
 #home .reel.look-b .slides{width:85vw;height:75svh}
 /* C: each film at its own shape, nothing cropped */
-#home .reel.look-c .slides{left:clamp(10px,1.6vw,26px);right:clamp(10px,1.6vw,26px);top:0;bottom:clamp(10px,1.6vw,26px);width:auto;height:auto;transform:none}   /* from the very top, under the menu; a thin black frame only at the sides and bottom */
-
+#home .reel.look-c .slides{width:calc(100vw - 2 * clamp(16px,3vw,48px));height:calc(100svh - var(--barh,48px) - 2 * clamp(12px,2vw,32px))}   /* almost the whole screen, a thin black frame around */
+#home .reel.look-c .slides img,#home .reel.look-c .slides video{object-fit:contain}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
 .group > .label{grid-column:1 / -1;display:flex;justify-content:space-between;margin-bottom:10px}
