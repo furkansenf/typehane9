@@ -136,6 +136,12 @@ body>.mark{background:#000;width:100vw;height:100vh;max-width:none;left:0;top:0;
 body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translate3d(0,100vh,0);will-change:transform}
 body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition:transform .6s cubic-bezier(.333,0,.667,1)}   /* easy ease, as in After Effects */
 #home .reel{width:100vw;height:100svh;aspect-ratio:auto;margin-top:calc(-1 * var(--barh,48px))}
+/* B: the slideshow in a frame, black all around */
+#home .reel.look-b .slides,#home .reel.look-c .slides{inset:auto;left:50%;top:calc(50% + var(--barh,48px) / 2);transform:translate(-50%,-50%);overflow:hidden}
+#home .reel.look-b .slides{width:85vw;height:75svh}
+/* C: each film at its own shape, nothing cropped */
+#home .reel.look-c .slides{width:90vw;height:78svh}
+#home .reel.look-c .slides img,#home .reel.look-c .slides video{object-fit:contain}
 #home .index{margin-top:clamp(56px,8vw,120px)}   /* more room between the reel and Selected Works */
 .group{border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 16px}
 .group > .label{grid-column:1 / -1;display:flex;justify-content:space-between;margin-bottom:10px}
@@ -507,7 +513,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   <div class="wrap">
     <h1 class="mark" id="mark"><span>typ<span class="tk">ehan</span>e</span></h1>
 
-    <div class="reel" id="reel" role="region" aria-label="Selected work reel">
+    <div class="reel look-b" id="reel" role="region" aria-label="Selected work reel">
       <div class="slides" id="slides"></div>
     </div>
 
