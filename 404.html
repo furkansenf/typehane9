@@ -632,7 +632,7 @@ const P=[
  cover:I('media/ocak-cover.jpg',1600,1200),
  media:[{t:'c',set:'ocak',w:1600,h:1000,poster:'media/ocak.jpg'},V('media/ocak-silhouettes.mp4',1080,860,'media/ocak-silhouettes.jpg'),Object.assign(I('media/ocak-card-front.png',2017,1261,'','sticker'),{x:.32}),I('media/ocak-card-back.png',1989,1199,'','sticker'),{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`)},{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`),vid:'media/ocak-silhouettes.mp4',cx:.5},{t:'g',w:1600,h:1000,ws:1,ar:'1500/1975',c4:1,c5:1,imgs:[1,2,3,4,5].map(n=>`media/ocak-sheets/${n}.jpg`)}]}
 ];
-const ORDER=['g-for-glossary','le-sens-cache','le-temps-binaire','urban-encounters','essay-matter','off-center','ready-set','stone-archive','ocak','flux-on'];
+const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','essay-matter','le-temps-binaire','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 P.forEach(p=>{p.coverM=p.cover||p.media[0]});
 
