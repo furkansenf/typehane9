@@ -133,6 +133,12 @@ body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1
 html:not(.ready) .bar,body.on-home:not(.intro-done):not(.rise) .bar{visibility:hidden}
 body.on-home.rise:not(.intro-done) .bar{z-index:32}   /* the menu arrives together with the first film */
 body.intro-done>.mark{display:none}
+body>.mark>span{display:none}   /* the big word is replaced by the letter circles */
+.idots{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;transition:opacity .5s}
+.idots.out{opacity:0}
+body.rise .idots{z-index:30}
+.idot{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;background:#eb4626;color:#fff;font-family:Geist,"Helvetica Neue",Arial,sans-serif;font-weight:300;font-size:calc(var(--d) * .66);line-height:1;display:flex;align-items:center;justify-content:center;padding-bottom:calc(var(--d) * .08);box-sizing:border-box;transform:scale(0);animation:idot .38s cubic-bezier(.3,1.7,.5,1) forwards}
+@keyframes idot{to{transform:scale(1)}}
 body>.mark{background:#000;width:100vw;height:100vh;max-width:none;left:0;top:0;box-sizing:border-box;color:#fff}
 /* intro: the logo on black, then the slideshow rises quickly from below and keeps playing */
 body.on-home:not(.intro-done) #reel{position:relative;z-index:31;transform:translate3d(0,100vh,0);will-change:transform}
@@ -819,13 +825,30 @@ function introSmall(animate){
 }
 /* intro: the logo for a moment, then the slideshow slides up over it */
 let introTimer=null;
+/* experimental intro: the letters of typehane pop up one after another in orange circles, following the mouse */
+function introDots(){
+  const box=document.createElement('div'); box.className='idots'; document.body.appendChild(box);
+  const L='typehane'; let i=0, x=innerWidth/2, y=innerHeight/2, lx=null, ly=null, moved=0, a=0;
+  const D=()=>Math.max(64,Math.min(150,innerWidth*.09));
+  const pop=(px,py)=>{const d=document.createElement('span'); d.className='idot'; d.textContent=L[i++%L.length];
+    d.style.left=px+'px'; d.style.top=py+'px'; d.style.setProperty('--d',D()+'px'); d.style.zIndex=i; box.appendChild(d); lx=px; ly=py};
+  const mv=e=>{x=e.clientX; y=e.clientY; moved=performance.now();
+    if(lx===null||Math.hypot(x-lx,y-ly)>D()*.55) pop(x,y)};
+  addEventListener('pointermove',mv);
+  pop(x,y);
+  /* when the mouse rests (or on a phone), the letters keep coming along a slow curve from where it is */
+  const auto=setInterval(()=>{if(performance.now()-moved<220) return; a+=.9; const r=D()*.7;
+    pop(Math.min(innerWidth-40,Math.max(40,lx+Math.cos(a)*r)),Math.min(innerHeight-40,Math.max(40,ly+Math.sin(a)*r*.8)))},190);
+  afterIntro.then(()=>{clearInterval(auto); removeEventListener('pointermove',mv); box.classList.add('out'); setTimeout(()=>box.remove(),600)});
+}
 function introStart(){
   if(introTimer) return;
   const t0=performance.now();
   const v=document.querySelector('#slides figure video');
   const ready=new Promise(r=>{if(!v||v.readyState>=3&&!v.paused) return r(); v.addEventListener('playing',r,{once:true}); setTimeout(r,1800)});
   introTimer=1;
-  ready.then(()=>{const wait=Math.max(0,750-(performance.now()-t0));
+  introDots();
+  ready.then(()=>{const wait=Math.max(0,5000-(performance.now()-t0));
     setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},620)}),wait)});
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
