@@ -266,6 +266,7 @@ body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition
 .dr-row.hero{min-height:0;margin-bottom:clamp(24px,5vh,64px)}
 .dr.dr-top{margin-top:calc(-1 * var(--barh,48px))}   /* the first image starts at the very top, under the menu */
 .dr.dr-top .dr-row.hero{margin-bottom:0}
+.dr.dr-top.low .dr-row.hero figure>:is(img,video){height:78vh!important;height:78svh!important;object-fit:cover}   /* a little cropped top and bottom */
 .dr.dr-top .dr-row.hero figure:has(>iframe.book3d){height:100vh;display:flex;align-items:center;justify-content:center}
 .dr.dr-top .dr-row.hero figure>iframe.book3d{height:100vh!important}
 #projectBody[data-id="g-for-glossary"] .dr:not(.dr-top) .dr-row+.dr-row{margin-top:clamp(90px,16vh,200px)}   /* more air between the G for Glossary images */   /* the 3D book a little smaller at the top */
@@ -630,7 +631,7 @@ const P=[
  table:[['Project information','Visual identity'],['Context','Festival'],['Format','Poster series, banners, motion'],['Programme','Music, Art, Design']],
  media:[V('media/flux-on.mp4',1600,824,'media/flux-on.jpg'),I('media/flux-on-banner.jpg',2400,1800),I('media/flux-on-posters.jpg',2400,1601),Object.assign(V('media/flux-on-mockup.mp4',1600,900,'media/flux-on-mockup.jpg'),{ws:.36}),{t:'g',w:1600,h:700,ars:['1120/1600','1131/1600','800/1600'],imgs:[1,2,3].map(n=>`media/flux-on-grid-${n}.jpg`)}],
  comp:[{i:0,c:'2 / span 7',r:1},{i:1,c:'7 / span 5',r:2,mt:2}]},
-{id:'le-temps-binaire',cat:'publications',title:'Le Temps Binaire',sub:'',type:'Publication and poster design',year:'',
+{id:'le-temps-binaire',lowhero:1,cat:'publications',title:'Le Temps Binaire',sub:'',type:'Publication and poster design',year:'',
  table:[['Project information','Publication and poster design'],['Format','Poster series, A2']],
  media:[V('media/ltb2-wide.mp4',1920,1312,'media/ltb2-wide.jpg'),V('media/ltb2-billboard.mp4',1600,1200,'media/ltb2-billboard-poster.jpg'),{t:'pair',items:[V('media/ltb2-poster-1.mp4',1000,1462,'media/ltb2-poster-1.jpg'),V('media/ltb2-poster-2.mp4',1000,1462,'media/ltb2-poster-2.jpg'),V('media/ltb2-poster-4.mp4',1000,1462,'media/ltb2-poster-4.jpg')]},{t:'pair',items:[I('media/ltb2-still-1.jpg',1400,1980),I('media/ltb2-still-2.jpg',1400,1980)]},{t:'txt',text:'Second design'},V('media/le-temps-binaire.mp4',1920,1312,'media/le-temps-binaire.jpg'),{t:'pair',items:[I('media/ltb1-poster-1.jpg',1400,1980),I('media/ltb1-poster-2.jpg',1400,1980)]}]},
 {id:'off-center',gal:[0,1,3,4,2],cat:'identities',title:'Off-Center',sub:'',type:'Visual identity',year:'',
@@ -646,7 +647,7 @@ const P=[
  cover:I('media/ocak-cover.jpg',1600,1200),
  media:[{t:'c',set:'ocak',w:1600,h:1000,poster:'media/ocak.jpg'},V('media/ocak-silhouettes.mp4',1080,860,'media/ocak-silhouettes.jpg'),Object.assign(I('media/ocak-card-front.png',2017,1261,'','sticker'),{x:.32}),I('media/ocak-card-back.png',1989,1199,'','sticker'),{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`)},{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`),vid:'media/ocak-silhouettes.mp4',cx:.5},{t:'g',w:1600,h:1000,ws:1,ar:'1500/1975',c4:1,c5:1,imgs:[1,2,3,4,5].map(n=>`media/ocak-sheets/${n}.jpg`)}]}
 ];
-const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','essay-matter','le-temps-binaire','ready-set','stone-archive','ocak','flux-on'];
+const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','le-temps-binaire','essay-matter','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 P.forEach(p=>{p.coverM=p.cover||p.media[0]});
 
@@ -974,7 +975,7 @@ function renderProject(p){
   /* main image first, full width at the top; then the title, information and text; then the rest of the images */
   const list=p.gal?p.gal.map(i=>p.media[i]):p.media;
   const heroAt=p.noHero?-1:list.findIndex(m=>m.cls!=='rock');
-  let h=heroAt>=0?drift([list[heroAt]],p.id).replace('<div class="dr">','<div class="dr dr-top">'):'';
+  let h=heroAt>=0?drift([list[heroAt]],p.id).replace('<div class="dr">',`<div class="dr dr-top${p.lowhero?' low':''}">`):'';
   h+=`<a class="back" href="#works">← Works</a>`;
   h+=`<div class="proj-head"><h1>${esc(p.title)}</h1>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}</div>`;
   if(p.table.length) h+=`<dl class="table">${p.table.map(([k,v])=>`<div><dt class="label mute">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
