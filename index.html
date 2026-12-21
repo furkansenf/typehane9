@@ -825,21 +825,31 @@ function introSmall(animate){
 }
 /* intro: the logo for a moment, then the slideshow slides up over it */
 let introTimer=null;
-/* experimental intro: the letters of typehane pop up one after another in orange circles, following the mouse */
+/* intro: the letters of typehane pop up in orange circles under the mouse and push each other aside; nothing until the mouse moves */
 function introDots(){
   const box=document.createElement('div'); box.className='idots'; document.body.appendChild(box);
-  const L='typehane'; let i=0, x=innerWidth/2, y=innerHeight/2, lx=null, ly=null, moved=0, a=0;
-  const D=()=>Math.max(64,Math.min(150,innerWidth*.09));
-  const pop=(px,py)=>{const d=document.createElement('span'); d.className='idot'; d.textContent=L[i++%L.length];
-    d.style.left=px+'px'; d.style.top=py+'px'; d.style.setProperty('--d',D()+'px'); d.style.zIndex=i; box.appendChild(d); lx=px; ly=py};
-  const mv=e=>{x=e.clientX; y=e.clientY; moved=performance.now();
-    if(lx===null||Math.hypot(x-lx,y-ly)>D()*.55) pop(x,y)};
+  const L='typehane', KEEP=40, dots=[]; let n=0, lx=null, ly=null, on=true;
+  const D=()=>Math.max(100,Math.min(220,innerWidth*.14));
+  const pop=(px,py)=>{const d=D(), el=document.createElement('span'); el.className='idot'; el.textContent=L[n++%L.length];
+    el.style.setProperty('--d',d+'px'); el.style.zIndex=n; box.appendChild(el); dots.push({el,x:px,y:py,r:d/2,t:performance.now()}); lx=px; ly=py;
+    while(dots.length>KEEP){const o=dots.shift(); o.el.remove()}};
+  const step=()=>{ if(!on) return; const now=performance.now(), W=innerWidth, H=innerHeight;
+    for(let it=0;it<6;it++){
+      for(let p=0;p<dots.length;p++)for(let q=p+1;q<dots.length;q++){
+        const A=dots[p],B=dots[q]; let dx=B.x-A.x, dy=B.y-A.y, dist=Math.hypot(dx,dy); const min=A.r+B.r+2;
+        if(dist>=min) continue; if(dist<.01){dx=Math.random()-.5;dy=Math.random()-.5;dist=Math.hypot(dx,dy)}
+        const push=min-dist, nx=dx/dist, ny=dy/dist, fresh=Math.max(0,1-(now-B.t)/600), wb=.15+.35*(1-fresh), wa=1-wb;
+        A.x-=nx*push*wa; A.y-=ny*push*wa; B.x+=nx*push*wb; B.y+=ny*push*wb;
+      }
+      for(const c of dots){c.x=Math.min(W-c.r,Math.max(c.r,c.x)); c.y=Math.min(H-c.r,Math.max(c.r,c.y))}
+    }
+    for(const c of dots){c.el.style.left=c.x+'px'; c.el.style.top=c.y+'px'}
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  const mv=e=>{if(lx===null||Math.hypot(e.clientX-lx,e.clientY-ly)>D()*.5) pop(e.clientX,e.clientY)};
   addEventListener('pointermove',mv);
-  pop(x,y);
-  /* when the mouse rests (or on a phone), the letters keep coming along a slow curve from where it is */
-  const auto=setInterval(()=>{if(performance.now()-moved<220) return; a+=.9; const r=D()*.7;
-    pop(Math.min(innerWidth-40,Math.max(40,lx+Math.cos(a)*r)),Math.min(innerHeight-40,Math.max(40,ly+Math.sin(a)*r*.8)))},190);
-  afterIntro.then(()=>{clearInterval(auto); removeEventListener('pointermove',mv); box.classList.add('out'); setTimeout(()=>box.remove(),600)});
+  afterIntro.then(()=>{removeEventListener('pointermove',mv); box.classList.add('out'); setTimeout(()=>{on=false; box.remove()},600)});
 }
 function introStart(){
   if(introTimer) return;
@@ -848,7 +858,7 @@ function introStart(){
   const ready=new Promise(r=>{if(!v||v.readyState>=3&&!v.paused) return r(); v.addEventListener('playing',r,{once:true}); setTimeout(r,1800)});
   introTimer=1;
   introDots();
-  ready.then(()=>{const wait=Math.max(0,5000-(performance.now()-t0));
+  ready.then(()=>{const wait=Math.max(0,7000-(performance.now()-t0));
     setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},620)}),wait)});
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
