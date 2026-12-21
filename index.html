@@ -406,6 +406,10 @@ html,body{overflow-x:clip}
 @media (max-width:700px){.refs{grid-template-columns:1fr;gap:8px}}
 .plainstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:0}   /* plain: the images one under the other, edge to edge, scrolling normally */
 .plainstack figure{margin:0}
+/* two tall posters side by side */
+.plainpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,32px);width:min(100%,calc(86svh * 1.38));margin:clamp(16px,2.5vw,40px) auto}
+.plainpair figure{margin:0}.plainpair img,.plainpair video{display:block;width:100%;height:auto}
+@media (max-width:700px){.plainpair{grid-template-columns:1fr}}
 .plainspecial{margin-block:clamp(48px,7vw,110px)}
 .plainstack img,.plainstack video{display:block;width:auto;max-width:100%;height:auto;max-height:86vh;max-height:86svh;margin:0 auto}   /* never taller than the screen, so the next image is always in sight */
 .plainstack figure+figure{margin-top:clamp(16px,2.5vw,40px)}
@@ -625,9 +629,12 @@ const P=[
  table:[['Project information','Visual identity'],['Context','Festival'],['Format','Poster series, banners, motion'],['Programme','Music, Art, Design']],
  media:[V('media/flux-on.mp4',1600,824,'media/flux-on.jpg'),I('media/flux-on-banner.jpg',2400,1800),I('media/flux-on-posters.jpg',2400,1601),Object.assign(V('media/flux-on-mockup.mp4',1600,900,'media/flux-on-mockup.jpg'),{ws:.36}),{t:'g',w:1600,h:700,ars:['1120/1600','1131/1600','800/1600'],imgs:[1,2,3].map(n=>`media/flux-on-grid-${n}.jpg`)}],
  comp:[{i:0,c:'2 / span 7',r:1},{i:1,c:'7 / span 5',r:2,mt:2}]},
-{id:'le-temps-binaire',cat:'publications',title:'Le Temps Binaire',sub:'',type:'Publication and poster design',year:'',
+{id:'le-temps-binaire',cat:'publications',title:'Le Temps Binaire I',sub:'',type:'Publication and poster design',year:'',
  table:[['Project information','Publication and poster design'],['Format','Poster series, A2']],
- media:[V('media/le-temps-binaire.mp4',1920,1312,'media/le-temps-binaire.jpg'),V('media/le-temps-binaire-poster-1.mp4',1000,1462,'media/le-temps-binaire-poster-1.jpg'),V('media/le-temps-binaire-poster-2.mp4',1000,1462,'media/le-temps-binaire-poster-2.jpg')]},
+ media:[V('media/le-temps-binaire.mp4',1920,1312,'media/le-temps-binaire.jpg'),{t:'pair',items:[I('media/ltb1-poster-1.jpg',1400,1980),I('media/ltb1-poster-2.jpg',1400,1980)]}]},
+{id:'le-temps-binaire-2',cat:'publications',title:'Le Temps Binaire II',sub:'',type:'Publication and poster design',year:'',
+ table:[['Project information','Publication and poster design'],['Format','Poster series, A2']],
+ media:[V('media/ltb2-wide.mp4',1920,1312,'media/ltb2-wide.jpg'),{t:'pair',items:[V('media/ltb2-poster-1.mp4',1000,1462,'media/ltb2-poster-1.jpg'),V('media/ltb2-poster-2.mp4',1000,1462,'media/ltb2-poster-2.jpg')]},{t:'pair',items:[V('media/ltb2-poster-3.mp4',1000,1462,'media/ltb2-poster-3.jpg'),V('media/ltb2-poster-4.mp4',1000,1462,'media/ltb2-poster-4.jpg')]}]},
 {id:'off-center',gal:[0,1,3,4,2],cat:'identities',title:'Off-Center',sub:'',type:'Visual identity',year:'',
  table:[['Project information','Visual identity'],['Format','A2 & A3 posters and print material']],
  media:[I('media/off-center-1.jpg',2400,1800),I('media/off-center-2.jpg',2400,1800),I('media/off-center-3.jpg',2400,1800),I('media/off-center-4.jpg',2400,1800),I('media/off-center-5.jpg',2400,1600)],
@@ -641,7 +648,7 @@ const P=[
  cover:I('media/ocak-cover.jpg',1600,1200),
  media:[{t:'c',set:'ocak',w:1600,h:1000,poster:'media/ocak.jpg'},V('media/ocak-silhouettes.mp4',1080,860,'media/ocak-silhouettes.jpg'),Object.assign(I('media/ocak-card-front.png',2017,1261,'','sticker'),{x:.32}),I('media/ocak-card-back.png',1989,1199,'','sticker'),{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`)},{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`),vid:'media/ocak-silhouettes.mp4',cx:.5},{t:'g',w:1600,h:1000,ws:1,ar:'1500/1975',c4:1,c5:1,imgs:[1,2,3,4,5].map(n=>`media/ocak-sheets/${n}.jpg`)}]}
 ];
-const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','essay-matter','le-temps-binaire','ready-set','stone-archive','ocak','flux-on'];
+const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','essay-matter','le-temps-binaire','le-temps-binaire-2','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 P.forEach(p=>{p.coverM=p.cover||p.media[0]});
 
@@ -986,7 +993,7 @@ function renderProject(p){
   /* every project: photos and films one under the other, edge to edge, plain scroll; the interactive pieces (book, sliders, bursts, cards) keep their own block */
   const flat=m=>(m.t==='i'||m.t==='v')&&!/sticker|cut|rock/.test(m.cls||'');
   let run=[]; const flush=()=>{if(run.length){h+=`<div class="plainstack">${run.map(fig).join('')}</div>`;run=[]}};
-  rest.forEach(m=>{if(flat(m)) run.push(m); else {flush(); h+=`<div class="plainspecial">${drift([m],p.id,true)}</div>`}}); flush();
+  rest.forEach(m=>{if(m.t==='pair'){flush(); h+=`<div class="plainpair">${m.items.map(fig).join('')}</div>`} else if(flat(m)) run.push(m); else {flush(); h+=`<div class="plainspecial">${drift([m],p.id,true)}</div>`}}); flush();
   if(p.refs) h+=`<div class="refs"><span class="label mute">Reference</span><div>${p.refs.map(r=>`<p><span class="rt">${esc(r[0])}</span> ${r.slice(1,2).map(esc).join('')}<br>${r.slice(2).map(esc).join('<br>')}</p>`).join('')}</div></div>`;
   h+=`<a class="next" href="#${next.id}"><span class="label mute">Next project</span><span class="t">${esc(next.title)}</span></a>`;
   $('#projectBody').innerHTML=h; $('#projectBody').dataset.id=p.id;
