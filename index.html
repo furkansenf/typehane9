@@ -859,7 +859,7 @@ function introStart(){
   const ready=new Promise(r=>{if(!v||v.readyState>=3&&!v.paused) return r(); v.addEventListener('playing',r,{once:true}); setTimeout(r,1800)});
   introTimer=1;
   introDots();
-  ready.then(()=>{const wait=Math.max(0,7000-(performance.now()-t0));
+  ready.then(()=>{const wait=Math.max(0,5000-(performance.now()-t0));
     setTimeout(()=>requestAnimationFrame(()=>{document.body.classList.add('rise');setTimeout(()=>{introDone=true;introSmall(true);document.body.classList.remove('rise')},620)}),wait)});
 }
 addEventListener('resize',()=>{if(introDone&&!$('#home').hidden) requestAnimationFrame(()=>introSmall(false))});
