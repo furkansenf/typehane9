@@ -409,7 +409,6 @@ html,body{overflow-x:clip}
 /* two tall posters side by side */
 .plainpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,32px);width:min(100%,calc(86svh * 1.38));margin:clamp(16px,2.5vw,40px) auto}
 .plainpair figure{margin:0}.plainpair img,.plainpair video{display:block;width:100%;height:auto}
-@media (max-width:700px){.plainpair{grid-template-columns:1fr}}
 .plainspecial{margin-block:clamp(48px,7vw,110px)}
 .plainstack img,.plainstack video{display:block;width:auto;max-width:100%;height:auto;max-height:86vh;max-height:86svh;margin:0 auto}   /* never taller than the screen, so the next image is always in sight */
 .plainstack figure+figure{margin-top:clamp(16px,2.5vw,40px)}
