@@ -850,7 +850,7 @@ function introDots(){
   requestAnimationFrame(step);
   const mv=e=>{if(lx===null||Math.hypot(e.clientX-lx,e.clientY-ly)>D()*.5) pop(e.clientX,e.clientY)};
   addEventListener('pointermove',mv);
-  afterIntro.then(()=>{removeEventListener('pointermove',mv); box.classList.add('out'); setTimeout(()=>{on=false; box.remove()},600)});
+  afterIntro.then(()=>{removeEventListener('pointermove',mv); on=false; box.remove()});   /* the film already covers them: remove at once so they never flash back */
 }
 function introStart(){
   if(introTimer) return;
