@@ -130,7 +130,8 @@ a.row:hover,a.row:focus-visible,a.card:hover,a.card:focus-visible,a.next:hover,a
 body>.mark{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#f3f3f3;padding:0}
 body:not(.on-home)>.mark{display:none}
 body>.mark>span{display:inline-block;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.75,0,.25,1)}
-html:not(.ready) .bar,body.on-home:not(.intro-done):not(.rise) .bar{visibility:hidden}
+html:not(.ready) .bar{visibility:hidden}
+body.on-home:not(.intro-done) .bar{z-index:32}   /* logo and menu stay on top during the intro too */
 body.on-home.rise:not(.intro-done) .bar{z-index:32}   /* the menu arrives together with the first film */
 body.intro-done>.mark{display:none}
 body>.mark>span{display:none}   /* the big word is replaced by the letter circles */
