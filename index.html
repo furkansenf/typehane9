@@ -529,6 +529,60 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   .card dl{grid-template-columns:8.5em 1fr}
 }
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
+/* PHONE ONLY (up to 700px wide). Nothing in this block touches tablets or desktop. */
+@media (max-width:700px){
+  /* logo at the top left */
+  .bar{grid-template-columns:auto 1fr}
+  .bar a.brand{grid-column:1;justify-self:start}
+  .bar nav{grid-column:2}
+  /* opening films: the whole picture, nothing cut at the sides, only part of the screen */
+  #home .reel{height:auto;aspect-ratio:auto;margin-top:0;padding-bottom:62px;overflow:visible;background:none}
+  #home .reel .slides{position:relative;inset:auto;aspect-ratio:10/7;overflow:hidden}
+  #home .reel .slides img,#home .reel .slides video{object-fit:contain}
+  #home .reel .slides figure.on>img,#home .reel .slides figure.prev>img{animation:none}
+  .reel .burst .bc{--bw:78px}
+  .reel-nav{left:var(--gut);right:var(--gut-r);top:auto;bottom:44px;width:auto;height:18px;flex-direction:row}
+  .reel-nav button::before,.reel-nav button::after{left:0;right:0;top:8px;bottom:auto;width:auto;height:1px;box-shadow:none}
+  .reel-nav button:hover::before{width:auto}
+  .reel-nav button::after{height:2px;transform:scaleX(0);transform-origin:left}
+  .reel-nav button.on::after{animation-name:navfillx}
+  .reel-nav button.done::after{transform:scaleX(1)}
+  .reel-nav button span{display:none}
+  .reel-cap{left:var(--gut);right:var(--gut-r);bottom:0;display:flex;justify-content:space-between;gap:12px;height:40px;padding-top:4px;text-shadow:none}
+  #home .index{margin-top:36px}
+  .sel-head h2{font-size:clamp(24px,7.7vw,34px);white-space:nowrap}
+  .sel-head a.label{white-space:nowrap}
+  body.on-home.intro-done #index{animation:phonein .5s ease both}
+  /* project pages: the first image or film is shown whole, at the full width of the phone */
+  .dr.dr-top{margin-top:0;padding-inline:0}
+  .dr.dr-top .dr-row.hero{min-height:0}
+  .dr.dr-top .dr-row.hero figure>:is(img,video),.dr.dr-top.low .dr-row.hero figure>:is(img,video){width:100%!important;height:auto!important;max-height:none;object-fit:contain}
+  .dr.dr-top .dr-row.hero figure:has(>iframe.book3d),.dr.dr-top .dr-row.hero figure>iframe.book3d{height:118vw!important}
+  .dr.dr-top .burst{height:116vw}
+  .burst .bc{--bw:clamp(88px,26vw,170px)}
+  /* Selected Works: project and information on one line */
+  .index .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:5px}
+  .index .row .t{font-size:clamp(19px,5.7vw,24px);line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+  .index .row .y{font-size:clamp(8.5px,2.45vw,10px);letter-spacing:.03em;white-space:nowrap}
+  .index .row .y br{display:none}
+  .index .row .y .yr{margin-left:.7em}
+}
+/* phone held sideways: also whole, fitted under the menu */
+@media (min-width:701px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  .bar{grid-template-columns:auto 1fr;background:var(--ink);mix-blend-mode:normal}
+  .bar a.brand{grid-column:1;justify-self:start;font-size:31px}
+  .bar nav{grid-column:2;font-size:13px}
+  #home .reel{height:calc(100svh - var(--barh,48px));margin-top:0}
+  #home .reel .slides img,#home .reel .slides video{object-fit:contain}
+  #home .reel .slides figure.on>img,#home .reel .slides figure.prev>img{animation:none}
+  .reel .burst .bc,.burst .bc{--bw:88px}
+  .dr.dr-top{margin-top:0}
+  .dr.dr-top .dr-row.hero figure>:is(img,video,iframe.book3d),.dr.dr-top.low .dr-row.hero figure>:is(img,video),.dr.dr-top .burst{height:calc(100svh - var(--barh,48px))!important;object-fit:contain}
+  .dr.dr-top .dr-row.hero figure:has(>iframe.book3d){height:auto}
+}
+@media (max-width:350px){.bar a.brand{font-size:26px}.bar nav{font-size:12px;gap:12px}}
+@keyframes navfillx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes phonein{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
@@ -870,7 +924,7 @@ function buildIndex(){
   let html=`<div class="sel-head"><h2>Selected Works<span class="sup">(${String(SP.length).padStart(2,'0')})</span></h2><a class="label" href="#works">All works →</a></div>`;
   html+=`<div class="group"><div class="label mute"><span>Project</span><span>Type, year</span></div>`;
   SP.forEach(p=>{
-    html+=`<a class="row" href="#${p.id}" data-id="${p.id}"><span class="t">${esc(p.title)}</span><span class="y">${esc(p.type)}${p.year?'<br>'+p.year:''}</span></a>`;
+    html+=`<a class="row" href="#${p.id}" data-id="${p.id}"><span class="t">${esc(p.title)}</span><span class="y">${esc(p.type)}${p.year?'<br><span class="yr">'+p.year+'</span>':''}</span></a>`;
   });
   html+='</div>';
   $('#index').innerHTML=html;
@@ -992,6 +1046,7 @@ function startReel(){
 
 /* scale and place an image so a chosen point sits in the exact centre of its frame, whatever the screen shape */
 function focusFit(img,[fx,fy]){
+  if(matchMedia('(max-width:700px),(max-height:500px) and (orientation:landscape) and (pointer:coarse)').matches){img.removeAttribute('style');img.parentElement.style.height='';return}   /* phone: the whole picture instead */
   const box=img.parentElement; box.style.height='100vh'; box.style.height='100svh';
   const W=box.clientWidth, H=box.clientHeight, iw=img.naturalWidth, ih=img.naturalHeight; if(!iw||!W) return;
   const bh=(document.querySelector('.bar')||{}).offsetHeight||0, cy=(H+bh)/2;   /* centre of the space under the menu */
@@ -1057,10 +1112,11 @@ const setP={}; const loadSet=s=>window[s.key]?Promise.resolve():(setP[s.key]=set
 const CAL_NAMES=['Cover','January','February','March','April','May','June','July','August','September','October','November','December'];
 /* explosion: the calendar pages fly out from the centre into a loose sphere that keeps turning;
    drag with the mouse (or finger) to turn it yourself, it carries on spinning when you let go */
+const PHONE=matchMedia('(max-width:700px)');
 function initBurst(box){
   const g=box.querySelector('.burst-g');
   loadPages().then(()=>{
-    const src=window.CAL_PAGES, N=src.length, R=()=>Math.min(box.clientWidth*.36,box.clientHeight*.36);
+    const src=window.CAL_PAGES, N=src.length, R=()=>Math.min(box.clientWidth,box.clientHeight)*(PHONE.matches?.27:.36);
     let rng=7; const rnd=()=>(rng=(rng*16807)%2147483647)/2147483647;
     const items=src.map((u,k)=>{
       const y=1-2*(k+.5)/N, r=Math.sqrt(1-y*y), a=k*2.399963;
