@@ -434,6 +434,10 @@ html,body{overflow-x:clip}
 .back{display:inline-block;margin-top:clamp(20px,3vw,32px);font-size:clamp(18px,1.6vw,22px);letter-spacing:-.01em}
 
 /* works grid */
+.posters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,32px) 16px;margin-top:clamp(28px,4vw,64px);padding-bottom:clamp(56px,8vw,120px)}
+.posters figure{margin:0}
+.posters img{display:block;width:100%;height:auto}
+@media (max-width:560px){.posters{grid-template-columns:1fr}.bar .nav-posters{display:none}}   /* phone: no room for a fourth menu item, Posters is in the footer menu */
 .works-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;padding-top:clamp(44px,6vw,90px)}
 .works-head h1{margin:0;font-weight:400;font-size:clamp(44px,8.6vw,144px);line-height:.82;letter-spacing:-.06em}
 .filters{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px}
@@ -532,7 +536,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
 
 <header class="bar wrap label">
   <a href="#" data-home class="brand">typ<span class="tk">ehan</span>e</a>
-  <nav aria-label="Main"><a href="#works">Works</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="#works">Works</a><a class="nav-posters" href="#posters">Posters</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 </header>
 
 <!-- HOME -->
@@ -566,6 +570,14 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   </div>
 </main>
 
+<!-- POSTERS -->
+<main id="posters" class="view" hidden>
+  <div class="wrap">
+    <div class="works-head"><h1>Posters<span class="sup" id="postersCount"></span></h1></div>
+    <div class="posters" id="postersGrid"></div>
+  </div>
+</main>
+
 <!-- ABOUT -->
 <main id="about" class="view" hidden>
   <div class="wrap">
@@ -593,7 +605,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
 </main>
 
 <footer class="foot wrap">
-  <div class="big"><a href="#works">Works</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <div class="big"><a href="#works">Works</a><a href="#posters">Posters</a><a href="#about">About</a><a href="#contact">Contact</a></div>
   <div class="meta label mute"><span>info@typehane.com</span></div>
   <div class="care"><p class="care-mark">typ<span class="tk">ehan</span>e</p></div>
   <div class="foot-end"><span>Luxembourg</span><span>©2026 Typehane. All Rights Reserved.</span><span class="foot-r"><a class="ig" href="https://www.instagram.com/type.hane/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg></a><a href="#" class="totop" onclick="event.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">Back to top <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13V1.5M1.5 6 6 1.5 10.5 6"/></svg></a></span></div>
@@ -929,6 +941,13 @@ function fillGrid(el,href){
 
 /* ---------- reel: project videos and images, straight away ---------- */
 /* order of the opening reel on the home page, 4 seconds per project */
+/* the Posters page: add a line per poster (files in media/posters) */
+const POSTERS=[
+  {src:'media/posters/1.jpg',w:1822,h:2576,alt:'Typographic poster, The Light of Day 2026'},
+  {src:'media/posters/2.jpg',w:1822,h:2576,alt:'Poster with a green bell pepper over large red letters'},
+];
+$('#postersCount').textContent='('+String(POSTERS.length).padStart(2,'0')+')';
+$('#postersGrid').innerHTML=POSTERS.map(m=>`<figure><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" loading="lazy" decoding="async"></figure>`).join('');
 const REEL_ORDER=['le-sens-cache','urban-encounters','off-center','g-for-glossary','ready-set','essay-matter','le-temps-binaire','stone-archive','flux-on'];
 const REEL_MS=4000;
 function startReel(){
@@ -1245,19 +1264,20 @@ else if(CLEAN&&location.href.endsWith('#')) history.replaceState(null,'',locatio
 function route(){
   const id=curId();
   const p=P.find(x=>x.id===id);
-  $('#home').hidden=!!(p||id==='about'||id==='works'||id==='contact');
+  $('#home').hidden=!!(p||id==='about'||id==='works'||id==='contact'||id==='posters');
+  $('#posters').hidden=id!=='posters';
   $('#works').hidden=id!=='works';
   $('#project').hidden=!p;
   $('#about').hidden=id!=='about';
   $('#contact').hidden=id!=='contact';
   $('#peek').classList.remove('on');
   if(p){renderProject(p);document.title=p.title+' — Typehane'}
-  else{document.title=id==='works'?'Works — Typehane':id==='about'?'About — Typehane':id==='contact'?'Contact — Typehane':'Typehane'}
+  else{document.title=id==='works'?'Works — Typehane':id==='about'?'About — Typehane':id==='contact'?'Contact — Typehane':id==='posters'?'Posters — Typehane':'Typehane'}
   if(id==='works') watchVideos($('#grid'));
   requestAnimationFrame(()=>{
     if(pendingJump){const el=document.getElementById(pendingJump);pendingJump=null;if(el){el.scrollIntoView({behavior:reduce?'auto':'smooth'});return}}
     window.scrollTo(0,0);
-    const home=!p&&id!=='about'&&id!=='works'&&id!=='contact';document.body.classList.toggle('on-home',home);document.documentElement.classList.add('ready');
+    const home=!p&&id!=='about'&&id!=='works'&&id!=='contact'&&id!=='posters';document.body.classList.toggle('on-home',home);document.documentElement.classList.add('ready');
     if(home){fitMark();introDone?introSmall(false):introStart()} else introDoneResolve();
   });
 }
