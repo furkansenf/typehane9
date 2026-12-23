@@ -423,6 +423,7 @@ html,body{overflow-x:clip}
 .plainstack img,.plainstack video{display:block;width:auto;max-width:100%;height:auto;max-height:86vh;max-height:86svh;margin:0 auto}   /* never taller than the screen, so the next image is always in sight */
 .plainstack .bigv{margin-top:-15.5vw;padding-bottom:6vw;mix-blend-mode:lighten;pointer-events:none}   /* stickers: full width, pulled up so they come down over the posters; the black is see through */
 .plainstack .bigv video{width:100%;max-height:none}
+.plainstack .fullw img{width:100%;max-height:none}
 .plainstack figure+figure{margin-top:clamp(16px,2.5vw,40px)}
 .fullstack{width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(56px,8vw,120px)}
 .fullstack figure{position:relative;height:100vh;height:100svh;margin:0;clip-path:inset(0);background:var(--ink)}   /* a window: the image holds still while the page scrolls past it */
@@ -643,7 +644,7 @@ const P=[
  comp:[{i:0,c:'2 / span 7',r:1},{i:1,c:'7 / span 5',r:2,mt:2}]},
 {id:'le-temps-binaire',lowhero:1,cat:'publications',title:'Le Temps Binaire',sub:'',type:'Publication and poster design',year:'',
  table:[['Project information','Publication and poster design'],['Format','Poster series, A2']],
- media:[V('media/ltb2-wide.mp4',1920,1312,'media/ltb2-wide.jpg'),V('media/ltb2-billboard.mp4',1600,1200,'media/ltb2-billboard-poster.jpg'),{t:'pair',items:[V('media/ltb2-poster-1.mp4',1000,1462,'media/ltb2-poster-1.jpg'),V('media/ltb2-poster-2.mp4',1000,1462,'media/ltb2-poster-2.jpg'),V('media/ltb2-poster-4.mp4',1000,1462,'media/ltb2-poster-4.jpg')]},{...V('media/ltb2-stickers-l.mp4',1580,980,'media/ltb2-stickers-l.jpg'),big:1},{t:'pair',items:[I('media/ltb2-still-1.jpg',1400,1980),I('media/ltb2-still-2.jpg',1400,1980)]},{t:'txt',text:'Second design'},V('media/le-temps-binaire.mp4',1920,1312,'media/le-temps-binaire.jpg'),{t:'pair',items:[I('media/ltb1-poster-1.jpg',1400,1980),I('media/ltb1-poster-2.jpg',1400,1980)]}]},
+ media:[V('media/ltb2-wide.mp4',1920,1312,'media/ltb2-wide.jpg'),V('media/ltb2-billboard.mp4',1600,1200,'media/ltb2-billboard-poster.jpg'),{t:'pair',items:[V('media/ltb2-poster-1.mp4',1000,1462,'media/ltb2-poster-1.jpg'),V('media/ltb2-poster-2.mp4',1000,1462,'media/ltb2-poster-2.jpg'),V('media/ltb2-poster-4.mp4',1000,1462,'media/ltb2-poster-4.jpg')]},{...V('media/ltb2-stickers-l.mp4',1580,980,'media/ltb2-stickers-l.jpg'),big:1},{...I('media/ltb2-mockup-1.jpg',2400,1800),full:1},{t:'txt',text:'Second design'},V('media/le-temps-binaire.mp4',1920,1312,'media/le-temps-binaire.jpg'),{t:'pair',items:[I('media/ltb1-poster-1.jpg',1400,1980),I('media/ltb1-poster-2.jpg',1400,1980)]}]},
 {id:'off-center',gal:[0,1,3,4,2],cat:'identities',title:'Off-Center',sub:'',type:'Visual identity',year:'',
  table:[['Project information','Visual identity'],['Format','A2 & A3 posters and print material']],
  media:[I('media/off-center-1.jpg',2400,1800),I('media/off-center-2.jpg',2400,1800),I('media/off-center-3.jpg',2400,1800),I('media/off-center-4.jpg',2400,1800),I('media/off-center-5.jpg',2400,1600)],
@@ -998,7 +999,7 @@ function renderProject(p){
   } else h+='<div style="height:clamp(32px,5vw,64px)"></div>';
   const rest=heroAt>=0?list.filter((m,k)=>k!==heroAt):list;
   /* full: each image fills the screen and the next one slides over it as you scroll */
-  const fig=m=>`<figure${m.big?' class="bigv"':''}>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy" width="${m.w||''}" height="${m.h||''}">`}</figure>`;
+  const fig=m=>`<figure${m.big?' class="bigv"':m.full?' class="fullw"':''}>${m.t==='v'?`<video muted loop playsinline autoplay preload="metadata" poster="${m.poster}" src="${m.src}"></video>`:`<img src="${m.src}" alt="${esc(p.title)}" loading="lazy" width="${m.w||''}" height="${m.h||''}">`}</figure>`;
   /* every project: photos and films one under the other, edge to edge, plain scroll; the interactive pieces (book, sliders, bursts, cards) keep their own block */
   const flat=m=>(m.t==='i'||m.t==='v')&&!/sticker|cut|rock/.test(m.cls||'');
   let run=[]; const flush=()=>{if(run.length){h+=`<div class="plainstack">${run.map(fig).join('')}</div>`;run=[]}};
