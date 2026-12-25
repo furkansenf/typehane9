@@ -1004,7 +1004,7 @@ const POSTERS=[
 ];
 $('#postersCount').textContent='('+String(POSTERS.length).padStart(2,'0')+')';
 $('#postersGrid').innerHTML=POSTERS.map(m=>`<figure><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" loading="lazy" decoding="async"></figure>`).join('');
-const REEL_ORDER=['le-sens-cache','urban-encounters','off-center','g-for-glossary','ready-set','essay-matter','le-temps-binaire','stone-archive','flux-on'];
+const REEL_ORDER=['le-sens-cache','urban-encounters','off-center','g-for-glossary','ready-set','le-temps-binaire','essay-matter','stone-archive','flux-on'];
 const REEL_MS=4000;
 function startReel(){
   const reel=$('#reel'),slides=$('#slides');
