@@ -234,6 +234,7 @@ body.on-home.rise:not(.intro-done) #reel{transform:translate3d(0,0,0);transition
 .media .third{grid-column:span 4}
 .media img,.media video{width:100%;height:auto;background:#000;aspect-ratio:var(--ar);object-fit:cover}
 .media figcaption{margin-top:6px}
+video[src*="nothing-but-the-ordinary"]{mix-blend-mode:lighten}   /* its black melts into the page */
 /* drift gallery */
 .dr{margin-top:clamp(24px,4vw,64px);padding-inline:clamp(16px,7vw,120px)}
 .dr-row{display:flex;align-items:center;min-height:60vh}
@@ -663,6 +664,9 @@ const I=(src,w,h,cap,cls)=>({t:'i',src,w,h,cap,cls});
 
 const CATS=[{id:'identities',label:'Identities'},{id:'publications',label:'Publications'},{id:'motion',label:'Motion'},{id:'misc',label:'Miscellaneous'}];
 const P=[
+{id:'nothing-but-the-ordinary',cat:'publications',title:'Nothing but the Ordinary',sub:'',type:'Book & publication design',typeS:'Book design',year:'',
+ table:[['Project information','Book & publication design']],
+ media:[V('media/nothing-but-the-ordinary.mp4',1920,1200,'media/nothing-but-the-ordinary.jpg'),...[[3,4],[5,6],[7,8,9],[10,11],[12,13],[14,15],[16,17],[18,19],[20,21],[22,23],[24,25]].map(g=>({t:'pair',items:g.map(n=>I(`media/nbo/${n}.jpg`,1438,2576))}))]},
 {id:'g-for-glossary',cat:'publications',title:'G for Glossary',sub:'Indefinite and Microbial Glossary for (Industrial) Designers',type:'Book design',year:'2026',
  table:[['Project description','MA Industrial Design, Zurich University of the Arts (ZHdK)'],['Type, year','Master Thesis, book design, 2026'],['Mentor','Lilo Viehweg']],
  text:[['poem','G for Glossary is an undefined,\nunfinished, undisciplined,\nuncertain, growing, grounded,\ngranular, feral, influx, indefinite,\nillustrative, impermanent,\nassembled, non-industrial, wild,\nrepaired, relatable, rendered,\nre-written, responsive,\nreflective, sticky, symbiotic,\nsituated, shifting, stubborn,\nprocessed, chaotic, changing,\ncommunicated, contaminated,\ncontinuous, critical, elastic,\nedited, built, broad, material,\nmetabolic, messy glossary for\n(industrial?) design.']],
@@ -713,7 +717,7 @@ const P=[
  cover:I('media/ocak-cover.jpg',1600,1200),
  media:[{t:'c',set:'ocak',w:1600,h:1000,poster:'media/ocak.jpg'},V('media/ocak-silhouettes.mp4',1080,860,'media/ocak-silhouettes.jpg'),Object.assign(I('media/ocak-card-front.png',2017,1261,'','sticker'),{x:.32}),I('media/ocak-card-back.png',1989,1199,'','sticker'),{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`)},{t:'tr',w:1600,h:1000,imgs:[1,2,3,4,6,7,8,9,10,11,12,13,14].map(n=>`media/ocak-trail/${n}.jpg`),vid:'media/ocak-silhouettes.mp4',cx:.5},{t:'g',w:1600,h:1000,ws:1,ar:'1500/1975',c4:1,c5:1,imgs:[1,2,3,4,5].map(n=>`media/ocak-sheets/${n}.jpg`)}]}
 ];
-const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','le-temps-binaire','essay-matter','ready-set','stone-archive','ocak','flux-on'];
+const ORDER=['g-for-glossary','nothing-but-the-ordinary','le-sens-cache','off-center','urban-encounters','le-temps-binaire','essay-matter','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 P.forEach(p=>{p.coverM=p.cover||p.media[0]});
 
@@ -910,7 +914,7 @@ function buildIndex(){
   let html=`<div class="sel-head"><h2>Selected Works<span class="sup">(${String(SP.length).padStart(2,'0')})</span></h2><a class="label" href="#works">All works →</a></div>`;
   html+=`<div class="group"><div class="label mute"><span>Project</span><span>Type, year</span></div>`;
   SP.forEach(p=>{
-    html+=`<a class="row" href="#${p.id}" data-id="${p.id}"><span class="t">${esc(p.title)}</span><span class="y">${esc(p.type)}${p.year?'<br><span class="yr">'+p.year+'</span>':''}</span></a>`;
+    html+=`<a class="row" href="#${p.id}" data-id="${p.id}"><span class="t">${esc(p.title)}</span><span class="y">${esc(PHONE.matches&&p.typeS||p.type)}${p.year?'<br><span class="yr">'+p.year+'</span>':''}</span></a>`;
   });
   html+='</div>';
   $('#index').innerHTML=html;
@@ -983,7 +987,7 @@ function fillGrid(el,href){
 
 /* ---------- reel: project videos and images, straight away ---------- */
 /* order of the opening reel on the home page, 4 seconds per project */
-const REEL_ORDER=['le-sens-cache','urban-encounters','off-center','g-for-glossary','ready-set','le-temps-binaire','essay-matter','stone-archive','flux-on'];
+const REEL_ORDER=['le-sens-cache','urban-encounters','nothing-but-the-ordinary','off-center','g-for-glossary','ready-set','le-temps-binaire','essay-matter','stone-archive','flux-on'];
 const REEL_MS=4000;
 function startReel(){
   const reel=$('#reel'),slides=$('#slides');
