@@ -471,7 +471,17 @@ html,body{overflow-x:clip}
 .bar a.brand{font-family:var(--display);font-weight:400;font-size:46px;letter-spacing:-.03em;text-transform:none;line-height:1}
 .tk{letter-spacing:-.07em}   /* tighter after e, h, a, n so hane sits as close as type (measured on Geist) */
 .about-end{padding-bottom:clamp(40px,8vw,120px)}
-#cv{margin-left:25%}
+.about-end #cv{padding-bottom:0}
+/* the CV stays folded behind one line; the arrow at the edge opens it */
+.cv-fold{margin-left:25%}
+.cv-toggle{display:flex;justify-content:space-between;align-items:baseline;gap:24px;width:100%;margin:0;padding:14px 0;background:none;border:0;border-block:1px solid var(--line);color:inherit;font:inherit;font-size:clamp(17px,1.5vw,22px);line-height:1.15;letter-spacing:-.015em;text-align:left;cursor:pointer}
+.cv-toggle .ar{flex:none;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.cv-toggle:hover .ar{transform:translateX(6px)}
+.cv-toggle[aria-expanded=true] .ar{transform:rotate(90deg)}
+.cv-toggle:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.cv-fold #cv{padding-top:clamp(40px,5vw,72px)}
+#about .thesis{row-gap:.9em;font-size:clamp(22px,2.6vw,40px)}
+@media (prefers-reduced-motion:reduce){.cv-toggle .ar{transition:none}}
 #cv .group{margin-top:clamp(64px,9vw,140px)}
 #cv .group:first-child{margin-top:0}
 .contact-line{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;font-size:var(--s-list);line-height:1;letter-spacing:-.035em;padding-block:4px}
@@ -513,7 +523,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   .cv li .w{grid-column:1 / -1}
   .cv li .p{grid-column:1 / -1;text-align:left}
   .cv li{gap:4px 16px}
-  #cv{margin-left:0}
+  .cv-fold{margin-left:0}
   .bar .mid{display:none}
   .bar .nav-sel{display:none}
   .bar nav{gap:20px}
@@ -625,9 +635,12 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
   <div class="wrap">
     <div class="works-head"><h1>About</h1></div>
     <section class="thesis">
-      <p>Typehane is a studio for visual communication and design based in Luxembourg, founded by Karya Anliak.</p>
+      <p>Typehane is a studio for visual communication and design based in Luxembourg. We work with visual storytelling, from books and visual identities to typography, posters, motion and editorial design.</p>
     </section>
-    <div class="index about-end" id="cv"></div>
+    <div class="about-end cv-fold">
+      <button type="button" class="cv-toggle" aria-expanded="false" aria-controls="cv"><span>More information</span><span class="ar" aria-hidden="true">→</span></button>
+      <div class="index" id="cv" hidden></div>
+    </div>
   </div>
 </main>
 
@@ -1285,6 +1298,7 @@ function buildCV(){
   const n=CV.length+1;
   let out=CV.map(([t,rows],gi)=>`<div class="group"><div class="label mute"><span>0${gi+1} ${t}</span></div><ol class="cv">${rows.map(([d,w,p,u])=>`<li><span class="d">${d}</span><span class="w">${u?`<a href="${u}" target="_blank" rel="noopener">${esc(w)}</a>`:esc(w)}</span><span class="p">${esc(p)}</span></li>`).join('')}</ol></div>`).join('');
   $('#cv').innerHTML=out;
+  const b=$('.cv-toggle');b.onclick=()=>{const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('#cv').hidden=!open};
 }
 
 /* ---------- router ---------- */
