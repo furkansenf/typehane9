@@ -729,6 +729,8 @@ const P=[
 const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','le-temps-binaire','essay-matter','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 P.forEach(p=>{p.coverM=p.cover||p.media[0]});
+P.find(p=>p.id==='g-for-glossary').worksM=I('media/g-for-glossary-wall.jpg',2100,1301);
+P.find(p=>p.id==='urban-encounters').worksM=I('media/urban-encounters-december-2.jpg',2000,1500);
 
 const CV=[
  ['Selected Exhibitions',[
@@ -987,7 +989,7 @@ function buildWorks(){
    in a see-through black panel. Used on Works and on the home page. */
 function fillGrid(el,href){
   el.innerHTML=P.map((p,k)=>{
-    const m=p.coverM;
+    const m=p.worksM||p.coverM;   // worksM: a picture only for the Works page
     const media=m.t==='x'?`<div class="burst"><div class="burst-g"></div></div>`:m.t==='f'?`<img class="book-still" src="media/gfg-book-still.jpg" alt=""><iframe class="book3d" data-book="${m.src}" data-spin="constant" title="" tabindex="-1"></iframe>`:m.t==='v'?`<video muted loop playsinline preload="none" poster="${m.poster}" data-src="${m.src}"></video>`:`<img loading="lazy" src="${m.src}" alt="">`;
     return `<a class="card" href="${href(p)}" data-cat="${p.cat}"><div class="img">${media}</div><dl><dt>Project</dt><dd class="ct">${esc(p.title)}</dd><dt>Project information</dt><dd>${esc(p.type)}</dd></dl></a>`;
   }).join('');
