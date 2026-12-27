@@ -729,7 +729,6 @@ const P=[
 const ORDER=['g-for-glossary','le-sens-cache','off-center','urban-encounters','le-temps-binaire','essay-matter','ready-set','stone-archive','ocak','flux-on'];
 P.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 P.forEach(p=>{p.coverM=p.cover||p.media[0]});
-P.find(p=>p.id==='g-for-glossary').worksM=I('media/g-for-glossary-wall.jpg',2100,1301);
 P.find(p=>p.id==='urban-encounters').worksM=I('media/urban-encounters-december-2.jpg',2000,1500);
 
 const CV=[
