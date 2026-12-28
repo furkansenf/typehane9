@@ -474,12 +474,15 @@ html,body{overflow-x:clip}
 .about-end #cv{padding-bottom:0}
 /* the CV stays folded behind one line; the arrow at the edge opens it */
 .cv-fold{margin-left:25%}
+/* the founder note is one plain row, set like the rows below it */
+#cv .founder{border-top:0;padding-top:0}
+#cv .founder + .group{margin-top:clamp(28px,3vw,44px)}
 .cv-toggle{display:flex;justify-content:space-between;align-items:baseline;gap:24px;width:100%;margin:0;padding:14px 0;background:none;border:0;border-block:1px solid var(--line);color:inherit;font:inherit;font-size:clamp(17px,1.5vw,22px);line-height:1.15;letter-spacing:-.015em;text-align:left;cursor:pointer}
 .cv-toggle .ar{flex:none;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .cv-toggle:hover .ar{transform:translateX(6px)}
 .cv-toggle[aria-expanded=true] .ar{transform:rotate(90deg)}
 .cv-toggle:focus-visible{outline:1px solid currentColor;outline-offset:4px}
-.cv-fold #cv{padding-top:clamp(40px,5vw,72px)}
+.cv-fold #cv{padding-top:8px}
 #about .thesis{row-gap:.9em;font-size:clamp(22px,2.6vw,40px)}
 @media (prefers-reduced-motion:reduce){.cv-toggle .ar{transition:none}}
 #cv .group{margin-top:clamp(64px,9vw,140px)}
@@ -638,7 +641,7 @@ a.c-link:hover,a.c-link:focus-visible{font-family:var(--serif);font-style:italic
       <p>Typehane is a studio for visual communication and design based in Luxembourg. We work with visual storytelling, from books and visual identities to typography, posters, motion and editorial design.</p>
     </section>
     <div class="about-end cv-fold">
-      <button type="button" class="cv-toggle" aria-expanded="false" aria-controls="cv"><span>More information</span><span class="ar" aria-hidden="true">→</span></button>
+      <button type="button" class="cv-toggle" aria-expanded="false" aria-controls="cv"><span>Exhibitions, Awards &amp; Press</span><span class="ar" aria-hidden="true">→</span></button>
       <div class="index" id="cv" hidden></div>
     </div>
   </div>
@@ -1298,7 +1301,7 @@ new MutationObserver(()=>document.querySelectorAll('iframe.book3d[data-book]:not
 function buildCV(){
   const n=CV.length+1;
   let out=CV.map(([t,rows],gi)=>`<div class="group"><div class="label mute"><span>0${gi+1} ${t}</span></div><ol class="cv">${rows.map(([d,w,p,u])=>`<li><span class="d">${d}</span><span class="w">${u?`<a href="${u}" target="_blank" rel="noopener">${esc(w)}</a>`:esc(w)}</span><span class="p">${esc(p)}</span></li>`).join('')}</ol></div>`).join('');
-  $('#cv').innerHTML=out;
+  $('#cv').innerHTML='<div class="group founder"><ol class="cv"><li><span class="d">Founder</span><span class="w">Karya Anliak is a designer and the founder of Typehane. Selected exhibitions, awards and press are listed below.</span></li></ol></div>'+out;
   const b=$('.cv-toggle');b.onclick=()=>{const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('#cv').hidden=!open};
 }
 
